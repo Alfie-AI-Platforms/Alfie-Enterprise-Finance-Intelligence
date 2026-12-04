@@ -7,7 +7,7 @@
 // module data re-resolves. In the real product a client only ever has one
 // workspace, configured at onboarding; the switcher is a demo tool.
 
-export type WorkspaceId = "enterprise" | "manufacturing" | "mining";
+export type WorkspaceId = "enterprise" | "manufacturing" | "mining" | "construction";
 
 export interface WorkspaceInfo {
   id: WorkspaceId;
@@ -55,6 +55,17 @@ export const WORKSPACES: readonly WorkspaceInfo[] = [
     userInitials: "CD",
     userRole: "VP Finance",
   },
+  {
+    id: "construction",
+    company: "Ridgeline Construction Group Inc.",
+    companyShort: "Ridgeline Group",
+    label: "Construction workspace",
+    industry: "Construction",
+    userName: "Daniel Reyes",
+    userFirstName: "Daniel",
+    userInitials: "DR",
+    userRole: "VP Finance",
+  },
 ];
 
 const STORAGE_KEY = "alfie.workspace.v1";
@@ -63,7 +74,7 @@ export function getActiveWorkspaceId(): WorkspaceId {
   if (typeof window === "undefined") return "enterprise";
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw === "manufacturing" || raw === "mining" || raw === "enterprise") return raw;
+    if (raw === "manufacturing" || raw === "mining" || raw === "construction" || raw === "enterprise") return raw;
   } catch {
     // storage is a convenience; fall through to the default workspace
   }

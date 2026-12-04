@@ -2,8 +2,9 @@ import { activeWorkspaceId } from "./workspace";
 import * as enterprise from "./worlds/enterprise/search-data";
 import * as manufacturing from "./worlds/manufacturing/search-data";
 import * as mining from "./worlds/mining/search-data";
+import * as construction from "./worlds/construction/search-data";
 
-const active = activeWorkspaceId === "manufacturing" ? manufacturing : activeWorkspaceId === "mining" ? mining : enterprise;
+const active = activeWorkspaceId === "manufacturing" ? manufacturing : activeWorkspaceId === "mining" ? mining : activeWorkspaceId === "construction" ? construction : enterprise;
 
 export const { searchIndex, searchEntries } = active;
 export type { SearchLink, SearchEntry } from "./worlds/enterprise/search-data";

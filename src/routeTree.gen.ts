@@ -16,6 +16,7 @@ import { Route as AutomationsRouteImport } from './routes/automations'
 import { Route as BillingRouteImport } from './routes/billing'
 import { Route as ChatsRouteImport } from './routes/chats'
 import { Route as CloseRouteImport } from './routes/close'
+import { Route as ContractsRouteImport } from './routes/contracts'
 import { Route as CostingRouteImport } from './routes/costing'
 import { Route as DataSourcesRouteImport } from './routes/data-sources'
 import { Route as DocumentsRouteImport } from './routes/documents'
@@ -36,6 +37,7 @@ import { Route as RoyaltiesRouteImport } from './routes/royalties'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TreasuryRouteImport } from './routes/treasury'
 import { Route as UsersRouteImport } from './routes/users'
+import { Route as WipRouteImport } from './routes/wip'
 import { Route as AccountingIndexRouteImport } from './routes/accounting.index'
 import { Route as AccountingEntryIdRouteImport } from './routes/accounting.$entryId'
 import { Route as AgentsIndexRouteImport } from './routes/agents.index'
@@ -87,6 +89,11 @@ const ChatsRoute = ChatsRouteImport.update({
 const CloseRoute = CloseRouteImport.update({
   id: '/close',
   path: '/close',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContractsRoute = ContractsRouteImport.update({
+  id: '/contracts',
+  path: '/contracts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CostingRoute = CostingRouteImport.update({
@@ -189,6 +196,11 @@ const UsersRoute = UsersRouteImport.update({
   path: '/users',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WipRoute = WipRouteImport.update({
+  id: '/wip',
+  path: '/wip',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccountingIndexRoute = AccountingIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -283,6 +295,7 @@ export interface FileRoutesByFullPath {
   '/billing': typeof BillingRoute
   '/chats': typeof ChatsRoute
   '/close': typeof CloseRoute
+  '/contracts': typeof ContractsRoute
   '/costing': typeof CostingRoute
   '/data-sources': typeof DataSourcesRoute
   '/documents': typeof DocumentsRoute
@@ -303,6 +316,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/treasury': typeof TreasuryRoute
   '/users': typeof UsersRoute
+  '/wip': typeof WipRoute
   '/accounting/$entryId': typeof AccountingEntryIdRoute
   '/agents/$agentId': typeof AgentsAgentIdRouteWithChildren
   '/agents/new': typeof AgentsNewRoute
@@ -327,6 +341,7 @@ export interface FileRoutesByTo {
   '/billing': typeof BillingRoute
   '/chats': typeof ChatsRoute
   '/close': typeof CloseRoute
+  '/contracts': typeof ContractsRoute
   '/costing': typeof CostingRoute
   '/data-sources': typeof DataSourcesRoute
   '/documents': typeof DocumentsRoute
@@ -344,6 +359,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/treasury': typeof TreasuryRoute
   '/users': typeof UsersRoute
+  '/wip': typeof WipRoute
   '/accounting/$entryId': typeof AccountingEntryIdRoute
   '/agents/new': typeof AgentsNewRoute
   '/payables/$billId': typeof PayablesBillIdRoute
@@ -370,6 +386,7 @@ export interface FileRoutesById {
   '/billing': typeof BillingRoute
   '/chats': typeof ChatsRoute
   '/close': typeof CloseRoute
+  '/contracts': typeof ContractsRoute
   '/costing': typeof CostingRoute
   '/data-sources': typeof DataSourcesRoute
   '/documents': typeof DocumentsRoute
@@ -390,6 +407,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/treasury': typeof TreasuryRoute
   '/users': typeof UsersRoute
+  '/wip': typeof WipRoute
   '/accounting/$entryId': typeof AccountingEntryIdRoute
   '/agents/$agentId': typeof AgentsAgentIdRouteWithChildren
   '/agents/new': typeof AgentsNewRoute
@@ -418,6 +436,7 @@ export interface FileRouteTypes {
     | '/billing'
     | '/chats'
     | '/close'
+    | '/contracts'
     | '/costing'
     | '/data-sources'
     | '/documents'
@@ -438,6 +457,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/treasury'
     | '/users'
+    | '/wip'
     | '/accounting/$entryId'
     | '/agents/$agentId'
     | '/agents/new'
@@ -462,6 +482,7 @@ export interface FileRouteTypes {
     | '/billing'
     | '/chats'
     | '/close'
+    | '/contracts'
     | '/costing'
     | '/data-sources'
     | '/documents'
@@ -479,6 +500,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/treasury'
     | '/users'
+    | '/wip'
     | '/accounting/$entryId'
     | '/agents/new'
     | '/payables/$billId'
@@ -504,6 +526,7 @@ export interface FileRouteTypes {
     | '/billing'
     | '/chats'
     | '/close'
+    | '/contracts'
     | '/costing'
     | '/data-sources'
     | '/documents'
@@ -524,6 +547,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/treasury'
     | '/users'
+    | '/wip'
     | '/accounting/$entryId'
     | '/agents/$agentId'
     | '/agents/new'
@@ -551,6 +575,7 @@ export interface RootRouteChildren {
   BillingRoute: typeof BillingRoute
   ChatsRoute: typeof ChatsRoute
   CloseRoute: typeof CloseRoute
+  ContractsRoute: typeof ContractsRoute
   CostingRoute: typeof CostingRoute
   DataSourcesRoute: typeof DataSourcesRoute
   DocumentsRoute: typeof DocumentsRoute
@@ -571,6 +596,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   TreasuryRoute: typeof TreasuryRoute
   UsersRoute: typeof UsersRoute
+  WipRoute: typeof WipRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -622,6 +648,13 @@ declare module '@tanstack/react-router' {
       path: '/close'
       fullPath: '/close'
       preLoaderRoute: typeof CloseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contracts': {
+      id: '/contracts'
+      path: '/contracts'
+      fullPath: '/contracts'
+      preLoaderRoute: typeof ContractsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/costing': {
@@ -762,6 +795,13 @@ declare module '@tanstack/react-router' {
       path: '/users'
       fullPath: '/users'
       preLoaderRoute: typeof UsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wip': {
+      id: '/wip'
+      path: '/wip'
+      fullPath: '/wip'
+      preLoaderRoute: typeof WipRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/accounting/': {
@@ -987,6 +1027,7 @@ const rootRouteChildren: RootRouteChildren = {
   BillingRoute: BillingRoute,
   ChatsRoute: ChatsRoute,
   CloseRoute: CloseRoute,
+  ContractsRoute: ContractsRoute,
   CostingRoute: CostingRoute,
   DataSourcesRoute: DataSourcesRoute,
   DocumentsRoute: DocumentsRoute,
@@ -1007,6 +1048,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   TreasuryRoute: TreasuryRoute,
   UsersRoute: UsersRoute,
+  WipRoute: WipRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

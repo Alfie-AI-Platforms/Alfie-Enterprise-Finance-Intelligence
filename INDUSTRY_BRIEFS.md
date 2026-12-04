@@ -230,3 +230,123 @@ threshold).
   same names with empty collections and the route renders a short
   pack-not-included panel. The nav only links industry modules in the
   workspace that owns them.
+
+## Construction workspace: Ridgeline Construction Group Inc.
+
+- Consolidated reporting in CAD. HQ Mississauga, Ontario. General
+  contracting: institutional, industrial and municipal work.
+- Entities: Ridgeline Builders Inc. (Ontario, general contracting, CAD);
+  Ridgeline Atlantic Ltd. (Halifax, NS, CAD); Ridgeline Constructors LLC
+  (Denver, Colorado, USD).
+- Signed-in user: Daniel Reyes, VP Finance, Organization Administrator.
+- Team: Margaret Chen (Chief Financial Officer), Paul Girard (Controller),
+  Alicia Ford (Senior Project Accountant), Ryan Novak (AP Manager),
+  Jennifer Wu (Director, FP&A), Brian Sweeney (Treasurer, also billing
+  contact).
+- October close: closed in 8 days against a 9 day target. November close:
+  18 of 64 tasks complete.
+- Primary ERP: Sage 300 CRE. Project records in Procore. Post-close
+  adjustments above $10,000 need Controller review and CFO approval, same
+  as the other worlds.
+
+### Canonical figures
+
+- Cash: $14.2M CAD equivalent across 6 bank accounts.
+- October revenue $11.8M. YTD revenue $118.6M against a $112.4M budget
+  (+5.5%). Gross margin 11.8% against a 12.6% budget. EBITDA YTD $6.9M,
+  margin 5.8%.
+- Backlog $212.0M. Active contract value $186.4M: original contracts
+  $178.0M plus approved change orders $8.4M.
+- Retainage receivable $6.8M. Retainage payable $4.1M.
+- DSO 52 days, DPO 45 days. AP due this week $2.14M. AR over 60 days
+  $912K, all of it Harbourview Developments.
+- Revolver $20.0M, drawn $4.5M. Term loan $6.0M. Surety bonding facility
+  $150.0M aggregate, $92.0M committed. Covenant: debt service coverage
+  1.28x against a 1.15x minimum.
+- Active jobs: JOB-101 Lakeshore General Hospital Expansion $48.0M;
+  JOB-122 Riverbend Water Treatment Plant $34.6M; JOB-131 Harbourview
+  Residences Tower B $29.8M; JOB-114 Northgate Logistics Centre $26.5M;
+  JOB-087 Elm Park Secondary School $18.2M; other active jobs $29.3M.
+  The five named jobs plus other jobs sum to the $186.4M active total.
+
+### Flagship item (the intercompany mismatch of this world)
+
+- JOB-114 Northgate Logistics Centre: change order CO-114-07 (additional
+  racking foundations and a mezzanine) priced at $512,000. The work was
+  performed in October, costs of $438,000 were incurred, and the full
+  $512,000 was recognized in October WIP revenue. The owner, Northgate
+  Industrial Developments, has not approved the change order: their
+  lender's approval is pending and part of the scope is disputed.
+- Alfie's position, per company policy: revenue on an unapproved change
+  order is constrained to costs incurred until approval is probable.
+  Alfie prepared JE-2026-0719 reversing the $74,000 margin ($512,000 less
+  $438,000), plus a draft letter to the owner and a note that the
+  November progress draw excludes the change order.
+- Supporting WIP facts: JOB-101 is over-billed by $1,240,000 (billings
+  ahead of earned revenue on the schedule of values); JOB-087 is
+  under-billed by $386,000 (earned ahead of billings; the November draw
+  was submitted late, on November 14).
+- Other pinned entries: JE-2026-0721 $186,500 (equipment depreciation
+  allocation), JE-2026-0723 $342,000 (subcontractor accrual, Apex
+  Mechanical October work not yet billed), JE-2026-0725 $58,400 (prepaid
+  insurance amortization), JE-2026-0727 $217,300 (audit and bonding fee
+  accrual).
+
+### Module notes
+
+- Accounting: register mirrors the other worlds' shape; the flagship
+  workspace tells the CO-114-07 story with WIP evidence documents.
+- Close: 64 tasks, 18 complete; job cost and WIP tasks grouped by job.
+- Reconciliations: 23 accounts, 95.2% auto-matched. Flagship exception:
+  equipment clearing account, $38,600 of internal equipment charges
+  posted to jobs without matching cost entries. Lagging feed: Procore
+  daily log sync (Needs attention).
+- Payables: flagship BILL-7204, Apex Mechanical Inc. progress draw #8,
+  $438,600 billed for the period against $406,800 site-verified, $31,800
+  held pending verification; 10% retainage withheld on subcontractor
+  draws. Held duplicate BILL-7211, Summit Crane Rentals $23,750,
+  duplicates BILL-7196. Approval thresholds mirror the other worlds:
+  AP Manager to $10,000, Controller to $50,000, VP Finance above.
+- Receivables: customers are owners and developers. Flagship Northgate
+  Industrial Developments, open $1,286,000: progress draw #9 $874,000
+  current plus $412,000 retainage held to substantial completion.
+  Harbourview Developments: $912,000, all over 60 days, construction
+  financing lapsed, draws paused, lien preservation deadline December
+  12, 2026 under the Ontario Construction Act. Other owners: Lakeshore
+  Health Authority, City of Riverbend, Elm Park District School Board.
+- Treasury: 6 accounts summing to $14.2M; 13 week forecast low point
+  $9.8M in week 7; revolver and surety facility in the exposure view.
+- Planning: FR-2026-014 by Jennifer Wu raises the FY2026 revenue
+  forecast from $136.8M to $139.6M (+2.0% against her 1.5% authority).
+  FY2027 budget revenue $148.0M. Downside scenario: labour escalation
+  +6%, the hospital phase 2 start slips one quarter, USD/CAD 1.43.
+  Backlog $212.0M at a weighted margin of 12.1%.
+- Reports: report IDs RPT-401 to RPT-411, including a WIP Schedule
+  Review and a Job Cost and Margin Report.
+- Library and Admin: data sources Sage 300 CRE (primary), RBC, Bank of
+  America, Procore (Needs attention), ADP. Migration: Ridgeline
+  Atlantic moves from QuickBooks (connection expired) to Sage 300 CRE,
+  cutover January 19, 2027, trial load job cost difference $3,940;
+  Atlantic onboarding go-live February 2027. Billing: platform fee
+  $3,100 per month, seats $12,208 per month including a WIP & Contracts
+  line at $289 for 8 seats, Visa ending 8841, billing contact Brian
+  Sweeney. Industry agent: WIP Review Agent.
+
+## Construction industry modules (built with the world)
+
+- WIP Schedule (/wip), construction only. Anchors: original contracts
+  $178.0M, approved change orders $8.4M, revised contract value $186.4M;
+  costs incurred to date $98.7M; earned revenue to date $112.3M;
+  billings to date $115.9M; net over-billed position $3.6M; retainage
+  receivable $6.8M. Per-job rows for the five named jobs plus other
+  jobs, carrying the JOB-101 over-billing, the JOB-087 under-billing
+  and the JOB-114 CO-114-07 flag tied to JE-2026-0719.
+- Contracts & Change Orders (/contracts), construction only. Anchors:
+  approved change orders $8.4M across 23 orders; pending change orders
+  $1.9M across 7, including CO-114-07 at $512,000 (priced, awaiting
+  owner approval); potential claims $640,000; the Harbourview lien
+  preservation deadline, December 12, 2026. Per-job change order
+  registers.
+- The other three worlds export wip-data and contracts-data stubs with
+  moduleAvailable: false, and construction exports the same stubs for
+  costing, inventory, projects and royalties.
