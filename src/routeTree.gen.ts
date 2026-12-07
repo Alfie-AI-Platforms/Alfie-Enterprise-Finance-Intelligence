@@ -14,6 +14,7 @@ import { Route as AccountingRouteImport } from './routes/accounting'
 import { Route as AgentsRouteImport } from './routes/agents'
 import { Route as AutomationsRouteImport } from './routes/automations'
 import { Route as BillingRouteImport } from './routes/billing'
+import { Route as BudgetExecutionRouteImport } from './routes/budget-execution'
 import { Route as ChatsRouteImport } from './routes/chats'
 import { Route as CloseRouteImport } from './routes/close'
 import { Route as ContractsRouteImport } from './routes/contracts'
@@ -28,6 +29,7 @@ import { Route as PayablesRouteImport } from './routes/payables'
 import { Route as PermissionsRouteImport } from './routes/permissions'
 import { Route as PlanningRouteImport } from './routes/planning'
 import { Route as PreferencesRouteImport } from './routes/preferences'
+import { Route as ProcurementRouteImport } from './routes/procurement'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ReceivablesRouteImport } from './routes/receivables'
@@ -79,6 +81,11 @@ const AutomationsRoute = AutomationsRouteImport.update({
 const BillingRoute = BillingRouteImport.update({
   id: '/billing',
   path: '/billing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BudgetExecutionRoute = BudgetExecutionRouteImport.update({
+  id: '/budget-execution',
+  path: '/budget-execution',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChatsRoute = ChatsRouteImport.update({
@@ -149,6 +156,11 @@ const PlanningRoute = PlanningRouteImport.update({
 const PreferencesRoute = PreferencesRouteImport.update({
   id: '/preferences',
   path: '/preferences',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProcurementRoute = ProcurementRouteImport.update({
+  id: '/procurement',
+  path: '/procurement',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -293,6 +305,7 @@ export interface FileRoutesByFullPath {
   '/agents': typeof AgentsRouteWithChildren
   '/automations': typeof AutomationsRoute
   '/billing': typeof BillingRoute
+  '/budget-execution': typeof BudgetExecutionRoute
   '/chats': typeof ChatsRoute
   '/close': typeof CloseRoute
   '/contracts': typeof ContractsRoute
@@ -307,6 +320,7 @@ export interface FileRoutesByFullPath {
   '/permissions': typeof PermissionsRoute
   '/planning': typeof PlanningRouteWithChildren
   '/preferences': typeof PreferencesRoute
+  '/procurement': typeof ProcurementRoute
   '/profile': typeof ProfileRoute
   '/projects': typeof ProjectsRoute
   '/receivables': typeof ReceivablesRouteWithChildren
@@ -339,6 +353,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/automations': typeof AutomationsRoute
   '/billing': typeof BillingRoute
+  '/budget-execution': typeof BudgetExecutionRoute
   '/chats': typeof ChatsRoute
   '/close': typeof CloseRoute
   '/contracts': typeof ContractsRoute
@@ -351,6 +366,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/permissions': typeof PermissionsRoute
   '/preferences': typeof PreferencesRoute
+  '/procurement': typeof ProcurementRoute
   '/profile': typeof ProfileRoute
   '/projects': typeof ProjectsRoute
   '/reconciliations': typeof ReconciliationsRoute
@@ -384,6 +400,7 @@ export interface FileRoutesById {
   '/agents': typeof AgentsRouteWithChildren
   '/automations': typeof AutomationsRoute
   '/billing': typeof BillingRoute
+  '/budget-execution': typeof BudgetExecutionRoute
   '/chats': typeof ChatsRoute
   '/close': typeof CloseRoute
   '/contracts': typeof ContractsRoute
@@ -398,6 +415,7 @@ export interface FileRoutesById {
   '/permissions': typeof PermissionsRoute
   '/planning': typeof PlanningRouteWithChildren
   '/preferences': typeof PreferencesRoute
+  '/procurement': typeof ProcurementRoute
   '/profile': typeof ProfileRoute
   '/projects': typeof ProjectsRoute
   '/receivables': typeof ReceivablesRouteWithChildren
@@ -434,6 +452,7 @@ export interface FileRouteTypes {
     | '/agents'
     | '/automations'
     | '/billing'
+    | '/budget-execution'
     | '/chats'
     | '/close'
     | '/contracts'
@@ -448,6 +467,7 @@ export interface FileRouteTypes {
     | '/permissions'
     | '/planning'
     | '/preferences'
+    | '/procurement'
     | '/profile'
     | '/projects'
     | '/receivables'
@@ -480,6 +500,7 @@ export interface FileRouteTypes {
     | '/'
     | '/automations'
     | '/billing'
+    | '/budget-execution'
     | '/chats'
     | '/close'
     | '/contracts'
@@ -492,6 +513,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/permissions'
     | '/preferences'
+    | '/procurement'
     | '/profile'
     | '/projects'
     | '/reconciliations'
@@ -524,6 +546,7 @@ export interface FileRouteTypes {
     | '/agents'
     | '/automations'
     | '/billing'
+    | '/budget-execution'
     | '/chats'
     | '/close'
     | '/contracts'
@@ -538,6 +561,7 @@ export interface FileRouteTypes {
     | '/permissions'
     | '/planning'
     | '/preferences'
+    | '/procurement'
     | '/profile'
     | '/projects'
     | '/receivables'
@@ -573,6 +597,7 @@ export interface RootRouteChildren {
   AgentsRoute: typeof AgentsRouteWithChildren
   AutomationsRoute: typeof AutomationsRoute
   BillingRoute: typeof BillingRoute
+  BudgetExecutionRoute: typeof BudgetExecutionRoute
   ChatsRoute: typeof ChatsRoute
   CloseRoute: typeof CloseRoute
   ContractsRoute: typeof ContractsRoute
@@ -587,6 +612,7 @@ export interface RootRouteChildren {
   PermissionsRoute: typeof PermissionsRoute
   PlanningRoute: typeof PlanningRouteWithChildren
   PreferencesRoute: typeof PreferencesRoute
+  ProcurementRoute: typeof ProcurementRoute
   ProfileRoute: typeof ProfileRoute
   ProjectsRoute: typeof ProjectsRoute
   ReceivablesRoute: typeof ReceivablesRouteWithChildren
@@ -634,6 +660,13 @@ declare module '@tanstack/react-router' {
       path: '/billing'
       fullPath: '/billing'
       preLoaderRoute: typeof BillingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/budget-execution': {
+      id: '/budget-execution'
+      path: '/budget-execution'
+      fullPath: '/budget-execution'
+      preLoaderRoute: typeof BudgetExecutionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chats': {
@@ -732,6 +765,13 @@ declare module '@tanstack/react-router' {
       path: '/preferences'
       fullPath: '/preferences'
       preLoaderRoute: typeof PreferencesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/procurement': {
+      id: '/procurement'
+      path: '/procurement'
+      fullPath: '/procurement'
+      preLoaderRoute: typeof ProcurementRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -1025,6 +1065,7 @@ const rootRouteChildren: RootRouteChildren = {
   AgentsRoute: AgentsRouteWithChildren,
   AutomationsRoute: AutomationsRoute,
   BillingRoute: BillingRoute,
+  BudgetExecutionRoute: BudgetExecutionRoute,
   ChatsRoute: ChatsRoute,
   CloseRoute: CloseRoute,
   ContractsRoute: ContractsRoute,
@@ -1039,6 +1080,7 @@ const rootRouteChildren: RootRouteChildren = {
   PermissionsRoute: PermissionsRoute,
   PlanningRoute: PlanningRouteWithChildren,
   PreferencesRoute: PreferencesRoute,
+  ProcurementRoute: ProcurementRoute,
   ProfileRoute: ProfileRoute,
   ProjectsRoute: ProjectsRoute,
   ReceivablesRoute: ReceivablesRouteWithChildren,

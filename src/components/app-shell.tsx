@@ -6,7 +6,7 @@ import { notifications, type NotificationItem, type NotificationKind } from "@/l
 import { searchEntries, type SearchEntry } from "@/lib/search-data";
 import { WORKSPACES, activeWorkspace, setActiveWorkspace } from "@/lib/workspace";
 
-type NavItem = readonly [string, "/" | "/agents" | "/accounting" | "/close" | "/reconciliations" | "/costing" | "/inventory" | "/projects" | "/royalties" | "/wip" | "/contracts" | "/payables" | "/receivables" | "/planning" | "/treasury" | "/chats" | "/documents" | "/data-sources" | "/automations" | "/users" | "/permissions" | "/billing" | "/settings" | "/reports" | "/migration" | "/onboarding", LucideIcon];
+type NavItem = readonly [string, "/" | "/agents" | "/accounting" | "/close" | "/reconciliations" | "/costing" | "/inventory" | "/projects" | "/royalties" | "/wip" | "/contracts" | "/procurement" | "/budget-execution" | "/payables" | "/receivables" | "/planning" | "/treasury" | "/chats" | "/documents" | "/data-sources" | "/automations" | "/users" | "/permissions" | "/billing" | "/settings" | "/reports" | "/migration" | "/onboarding", LucideIcon];
 type NavGroup = { title: string; items: readonly NavItem[] };
 const workItems: readonly NavItem[] = [
   ["Accounting", "/accounting", BookOpen],
@@ -20,6 +20,9 @@ const workItems: readonly NavItem[] = [
     : []),
   ...(activeWorkspace.id === "construction"
     ? ([["WIP Schedule", "/wip", ClipboardList], ["Contracts", "/contracts", ScrollText]] as readonly NavItem[])
+    : []),
+  ...(activeWorkspace.id === "municipal"
+    ? ([["Procurement", "/procurement", Scale], ["Budget Execution", "/budget-execution", Landmark]] as readonly NavItem[])
     : []),
   ["Payables", "/payables", Receipt],
   ["Receivables", "/receivables", CircleDollarSign],
@@ -74,7 +77,7 @@ export function AppShell({ children, rightPanel }: { children: ReactNode; rightP
   const markRead = (id: string) => {
     if (!readIds.includes(id)) persistReadIds([...readIds, id]);
   };
-  const activeLabel = path.startsWith("/agents") ? "Agents" : path.startsWith("/accounting") ? "Accounting" : path.startsWith("/close") ? "Close" : path.startsWith("/reconciliations") ? "Reconciliations" : path.startsWith("/costing") ? "Costing" : path.startsWith("/inventory") ? "Inventory" : path.startsWith("/projects") ? "Capital Projects" : path.startsWith("/royalties") ? "Royalties" : path.startsWith("/wip") ? "WIP Schedule" : path.startsWith("/contracts") ? "Contracts" : path.startsWith("/payables") ? "Payables" : path.startsWith("/receivables") ? "Receivables" : path.startsWith("/planning") ? "Planning & FP&A" : path.startsWith("/treasury") ? "Treasury" : path.startsWith("/chats") ? "Chats" : path.startsWith("/documents") ? "Documents" : path.startsWith("/data-sources") ? "Data Sources" : path.startsWith("/automations") ? "Automations" : path.startsWith("/users") ? "Users & Access" : path.startsWith("/permissions") ? "Policies & Permissions" : path.startsWith("/migration") ? "Migration" : path.startsWith("/onboarding") ? "Onboarding" : path.startsWith("/profile") ? "Profile" : path.startsWith("/preferences") ? "Preferences" : path.startsWith("/help") ? "Help" : path.startsWith("/billing") ? "Billing" : path.startsWith("/settings") ? "Settings" : path.startsWith("/reports") ? "Reports" : "Home";
+  const activeLabel = path.startsWith("/agents") ? "Agents" : path.startsWith("/accounting") ? "Accounting" : path.startsWith("/close") ? "Close" : path.startsWith("/reconciliations") ? "Reconciliations" : path.startsWith("/costing") ? "Costing" : path.startsWith("/inventory") ? "Inventory" : path.startsWith("/projects") ? "Capital Projects" : path.startsWith("/royalties") ? "Royalties" : path.startsWith("/wip") ? "WIP Schedule" : path.startsWith("/contracts") ? "Contracts" : path.startsWith("/procurement") ? "Procurement" : path.startsWith("/budget-execution") ? "Budget Execution" : path.startsWith("/payables") ? "Payables" : path.startsWith("/receivables") ? "Receivables" : path.startsWith("/planning") ? "Planning & FP&A" : path.startsWith("/treasury") ? "Treasury" : path.startsWith("/chats") ? "Chats" : path.startsWith("/documents") ? "Documents" : path.startsWith("/data-sources") ? "Data Sources" : path.startsWith("/automations") ? "Automations" : path.startsWith("/users") ? "Users & Access" : path.startsWith("/permissions") ? "Policies & Permissions" : path.startsWith("/migration") ? "Migration" : path.startsWith("/onboarding") ? "Onboarding" : path.startsWith("/profile") ? "Profile" : path.startsWith("/preferences") ? "Preferences" : path.startsWith("/help") ? "Help" : path.startsWith("/billing") ? "Billing" : path.startsWith("/settings") ? "Settings" : path.startsWith("/reports") ? "Reports" : "Home";
 
   useEffect(() => {
     const storedTheme = window.localStorage.getItem("alfie-theme");

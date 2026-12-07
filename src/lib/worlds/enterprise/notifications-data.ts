@@ -13,7 +13,7 @@ export type NotificationKind =
   | "billing";
 
 export type NotificationLink =
-  | { to: "/close" | "/reconciliations" | "/payables" | "/automations" | "/data-sources" | "/reports" | "/billing" | "/preferences" }
+  | { to: "/close" | "/reconciliations" | "/payables" | "/automations" | "/data-sources" | "/reports" | "/billing" | "/preferences" | "/procurement" | "/budget-execution" }
   | { to: "/accounting/$entryId"; params: { entryId: string } };
 
 export type NotificationItem = {

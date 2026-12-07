@@ -350,3 +350,134 @@ threshold).
 - The other three worlds export wip-data and contracts-data stubs with
   moduleAvailable: false, and construction exports the same stubs for
   costing, inventory, projects and royalties.
+
+## Municipal workspace: City of Hallowfield, Ontario
+
+Government pack, first configuration (Canadian municipal), authorized
+2026-12-07. Demo brief: alfie-municipal-demo-brief-2026-12-07.md in the
+Alfie Enterprise Finance goal files. Hard rules: never claim to detect
+corruption or wrongdoing, surface exception patterns with evidence and
+let humans decide; Canadian data residency, English and French, PSAB
+reporting are stated configuration lines; Hallowfield and everyone in it
+are fictional and the workspace labels its data as sample data.
+
+- Fictional Ontario municipality, population about 118,000. CAD, PSAB
+  standards, calendar fiscal year: sample today mid November 2026 is
+  budget season, October closed, November open, draft 2027 budget before
+  council, year-end close ahead.
+- Funds in place of entities: General Fund (tax supported), Water and
+  Wastewater (rate supported), Capital Projects. Departments roll up
+  within funds: Public Works, Fire Services, Parks, Recreation and
+  Culture, Planning and Development, Corporate Services, Library Board.
+- Signed-in user: Donna Leclerc, Director of Finance and Treasurer
+  (registry role label: Treasurer), Organization Administrator. The
+  treasurer is the overseer persona: sees across departments.
+- Team: Michael Osei (Chief Administrative Officer), Karen Doyle
+  (Deputy Treasurer, also billing contact), Steven Park (Manager,
+  Procurement), Aisha Rahman (Manager, Accounting), Tom Bergeron
+  (Budget Manager), Lisa Fournier (Manager, Revenue), Greg Halloran
+  (Director, Public Works), Nadia Chen (Internal Audit, read-only).
+- October close: closed in 6 days against a 7 day target. November
+  close: 11 of 47 tasks complete. Post-close adjustments above $10,000
+  need Deputy Treasurer review and Treasurer approval.
+- Primary system named generically in sample data: City ERP. Tax and
+  utility billing on a legacy system (Needs attention). Bank feeds,
+  payroll system.
+
+### Canonical figures
+
+- Operating budget 2026 $214.6M. Capital budget 2026 $58.3M.
+- Revenue mix: property tax levy $142.8M, user fees and charges $38.4M,
+  provincial transfers $21.6M including the Ontario Municipal
+  Partnership Fund, investment income and other $11.8M. Sums to $214.6M.
+- Reserves and reserve funds $46.2M. Debenture debt $88.5M, debt
+  servicing within the provincial annual repayment limit.
+- Year to date to October 31: operating spending $171.9M against a
+  $176.4M year-to-date budget. Off-plan lines: Fire Services overtime
+  118% of annual budget ($1.9M forecast against $1.6M budget, two
+  vacancies covered by overtime), winter maintenance materials 109%
+  after an early cold snap.
+- Cash and investments $61.4M across 5 accounts. AP due this week
+  $1.86M. Tax arrears over 90 days $2.4M. Utility arrears $612K.
+- Draft 2027 budget: operating $221.9M, proposed tax levy increase
+  3.4%, before council in December.
+
+### Flagship item (the intercompany mismatch of this world)
+
+- Public Works road resurfacing: three contracts to Grand River Asphalt
+  Inc. at $98,400, $97,900 and $99,200, each just under the $100,000
+  competitive tender threshold in the procurement bylaw, same 2026
+  resurfacing program, awarded within five weeks. Combined $295,500
+  that the bylaw intends as one tendered contract. Alfie surfaces the
+  pattern with awards, dates, amounts and the bylaw threshold side by
+  side and prepares a briefing note for the Treasurer and the Manager
+  of Procurement. Exception pattern with evidence, never an accusation:
+  splitting can be legitimate, Alfie asks the question, humans answer.
+- Supporting item: duplicate payment of $41,250 to Northfield Winter
+  Services Inc., invoice WS-2291 paid by EFT on October 14 and again by
+  cheque on October 21 during the billing system cutover. Alfie
+  prepared JE-2026-3318 recording the recovery receivable and a draft
+  recovery letter. This is the accounting flagship entry.
+- Other pinned entries: JE-2026-3320 $186,400 (debenture interest
+  accrual), JE-2026-3322 $92,700 (transfer to the roads reserve fund),
+  JE-2026-3324 $58,300 (prepaid insurance amortization), JE-2026-3326
+  $124,900 (winter materials accrual).
+
+### Module notes
+
+- Accounting: register in the established shape, JE-2026-3318 flagship
+  workspace with payment evidence for both the EFT and the cheque.
+- Close: exactly 47 tasks, 11 complete, five standard groups, fund and
+  department status, year-end preparation tasks in November.
+- Reconciliations: 19 accounts, 96.1% auto-matched. Flagship exception:
+  duplicate payment clearing $41,250 tied to JE-2026-3318. Lagging
+  feed: legacy tax billing sync (Needs attention).
+- Payables: flagship BILL-8104, Grand River Asphalt Inc. progress
+  billing $99,200 on the third resurfacing contract, flagged by Alfie
+  for the split-award pattern and held pending procurement review.
+  Held duplicate BILL-8111 duplicates BILL-8096. Approval policy is the
+  procurement bylaw: department head to $25,000, Director to $100,000
+  with competitive quotes, tender above $100,000, council award above
+  $500,000.
+- Receivables: property tax and utility accounts in place of customers.
+  Flagship account Hallowfield Crossing Retail Inc., $286,000 tax
+  arrears, tax sale process note (arrears certificate after two years
+  under Ontario rules). Tax arrears over 90 days total $2.4M; utility
+  arrears $612K.
+- Treasury: 5 accounts summing to $61.4M, 13 week forecast low point
+  $48.6M in week 9 ahead of the February tax instalment, debenture
+  schedule, reserve continuity, debt servicing against the annual
+  repayment limit.
+- Planning: budget versus actual by department, forecast to year-end
+  $212.8M, forecast review FR-2026-019 by Tom Bergeron, draft 2027
+  budget $221.9M with levy increase scenarios. Downside scenario:
+  lower assessment growth, a provincial transfer reduction, a severe
+  winter.
+- Reports: RPT-501 to RPT-511, including the quarterly council
+  financial report and Ontario Financial Information Return style
+  schedules.
+- Library and Admin: data sources City ERP (primary), legacy tax and
+  utility billing (Needs attention), bank feeds, payroll. Migration:
+  legacy tax billing to the City ERP, cutover March 2027. Onboarding:
+  a neighbouring township sharing finance services, go-live April 2027.
+  Billing: platform fee $2,900 per month, seats $10,860 per month
+  including a Procurement & Budget Execution line at $265 for 8 seats,
+  Visa ending 5520, billing contact Karen Doyle. Industry agent:
+  Procurement Monitor Agent.
+
+## Municipal industry modules (built with the world)
+
+- Procurement (/procurement), municipal only. Anchors: contract awards
+  year to date, sole-source awards, the split-award pattern flag (three
+  Grand River Asphalt awards, $295,500 combined, $100,000 bylaw
+  threshold), vendor concentration, expiring contracts. The flagship
+  pattern lives here and links the briefing note.
+- Budget Execution (/budget-execution), municipal only. Anchors:
+  operating budget $214.6M, year-to-date actual $171.9M against
+  $176.4M year-to-date budget, forecast to year-end $212.8M, Fire
+  overtime 118% and winter materials 109% off-plan lines, draft 2027
+  budget $221.9M with the 3.4% levy proposal. Department and fund rows
+  must sum to the totals.
+- The other four worlds export procurement-data and budget-data stubs
+  with moduleAvailable: false, and municipal exports the same stubs
+  for costing, inventory, projects, royalties, wip and contracts.

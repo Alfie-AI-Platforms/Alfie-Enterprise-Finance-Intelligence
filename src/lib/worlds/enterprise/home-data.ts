@@ -1,6 +1,6 @@
 import { BookOpen, Building2, CircleDollarSign, ClipboardCheck, FileBarChart, Landmark, Receipt, Sparkle, TrendingUp, type LucideIcon } from "lucide-react";
 
-export type FileLink = { to: "/accounting/$entryId"; params: { entryId: string } } | { to: "/planning/reviews" | "/payables" | "/close" | "/receivables" | "/reports"; params?: undefined };
+export type FileLink = { to: "/accounting/$entryId"; params: { entryId: string } } | { to: "/planning/reviews" | "/payables" | "/close" | "/receivables" | "/reports" | "/procurement" | "/budget-execution"; params?: undefined };
 export type QueueItem = { icon: LucideIcon; title: string; detail: string; chip: string; chipTone: string; linkLabel: string; link: FileLink };
 
 export const homeMetrics = [

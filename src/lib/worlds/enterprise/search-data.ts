@@ -31,6 +31,8 @@ export type SearchLink =
         | "/onboarding"
         | "/profile"
         | "/preferences"
+        | "/procurement"
+        | "/budget-execution"
         | "/help";
     }
   | { to: "/accounting/$entryId"; params: { entryId: string } }
