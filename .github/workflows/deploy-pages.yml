@@ -56,6 +56,15 @@ jobs:
           cp snapshot/_shell.html snapshot/404.html
           touch snapshot/.nojekyll
           rm -f snapshot/_headers
+          # Guard: every asset the shell references must exist in the
+          # snapshot. A stale shell once published pointing at a deleted
+          # entry chunk; fail the deploy instead of shipping that.
+          missing=0
+          for ref in $(grep -aoE 'assets/[A-Za-z0-9_.-]+\.(js|css)' snapshot/index.html | sort -u); do
+            if [ ! -f "snapshot/$ref" ]; then echo "MISSING: $ref"; missing=1; fi
+          done
+          if [ "$missing" = "1" ]; then echo "Snapshot is not self-consistent, refusing to publish."; exit 1; fi
+          echo "Snapshot self-consistency check passed."
 
       - name: Publish to the gh-pages branch
         env:
