@@ -330,6 +330,9 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
 
   const isActive = (to: string) => (to === "/" ? path === "/" : path === to || path.startsWith(`${to}/`));
   const section = path.split("/")[1] ?? "";
+  const moduleLabel =
+    groups.flatMap((g) => g.items).find(([, to]) => isActive(to) && to !== "/")?.[0] ??
+    (path === "/" ? "Home" : section.replace(/-/g, " ").replace(/^\w/, (c) => c.toUpperCase()));
   const tabs = subTabs[section];
   const activeGroup = groups.find((g) => g.items.some(([, to]) => isActive(to)))?.title ?? "";
 
@@ -518,10 +521,9 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
                 <span className="flex size-9 items-center justify-center rounded-lg bg-ink text-ink-foreground">
                   <Mountain className="size-5" />
                 </span>
-                <h1 className="text-[17px] font-semibold leading-none">{activeWorkspace.company}</h1>
+                <h1 className="text-[17px] font-semibold leading-none">{moduleLabel}</h1>
               </div>
               <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">
-                <span>{activeWorkspace.label}</span>
                 <span className="rounded bg-secondary px-1.5 py-0.5">SAP S/4HANA</span>
                 <span>3 Sites</span>
                 <span>Nov 2026</span>
