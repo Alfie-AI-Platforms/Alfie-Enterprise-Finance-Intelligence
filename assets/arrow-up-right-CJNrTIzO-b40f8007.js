@@ -1,0 +1,1 @@
+import{M as e}from"./app-shell-BnwG8_d0-b40f8007.js";var t=e(`arrow-up-right`,[[`path`,{d:`M7 7h10v10`,key:`1tivn9`}],[`path`,{d:`M7 17 17 7`,key:`1vkiza`}]]);export{t};

@@ -1,0 +1,1 @@
+import{M as e}from"./app-shell-BnwG8_d0-b40f8007.js";var t=e(`circle`,[[`circle`,{cx:`12`,cy:`12`,r:`10`,key:`1mglay`}]]);export{t};
