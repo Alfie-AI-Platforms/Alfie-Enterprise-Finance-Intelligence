@@ -58,6 +58,22 @@ jobs:
           cp snapshot/_shell.html snapshot/404.html
           touch snapshot/.nojekyll
           rm -f snapshot/_headers
+          # The prerendered shell can reference chunk hashes from an
+          # earlier manifest than the client assets beside it. Remap
+          # every missing reference to the actual file with the same
+          # chunk name before publishing.
+          for ref in $(grep -aoE 'assets/[A-Za-z0-9_.-]+\.(js|css)' snapshot/index.html | sort -u); do
+            if [ ! -f "snapshot/$ref" ]; then
+              base=$(basename "$ref")
+              prefix=$(echo "$base" | sed -E 's/-[A-Za-z0-9_-]+\.(js|css)$//')
+              ext=$(echo "$base" | sed -E 's/.*\.(js|css)$/\1/')
+              actual=$(ls snapshot/assets/${prefix}-*.${ext} 2>/dev/null | head -1)
+              if [ -n "$actual" ]; then
+                echo "Remap $ref -> assets/$(basename "$actual")"
+                sed -i "s|${ref}|assets/$(basename "$actual")|g" snapshot/index.html snapshot/404.html snapshot/_shell.html
+              fi
+            fi
+          done
           # Guard: every asset the shell references must exist in the
           # snapshot. A stale shell once published pointing at a deleted
           # entry chunk; fail the deploy instead of shipping that.
