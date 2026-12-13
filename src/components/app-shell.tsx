@@ -285,11 +285,13 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
   const [workspaceOpen, setWorkspaceOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(true);
   const [readIds, setReadIds] = useState<string[]>([]);
   const unreadCount = notifications.filter((n) => !readIds.includes(n.id)).length;
 
   useEffect(() => {
     try {
+      setNavOpen(window.localStorage.getItem("alfie.mining2.nav") !== "closed");
       const raw = window.localStorage.getItem("alfie.notifications.v1");
       if (raw) setReadIds(JSON.parse(raw) as string[]);
     } catch {
@@ -317,6 +319,13 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
     } catch {
       // see above
     }
+  };
+
+  const toggleNav = () => {
+    setNavOpen((current) => {
+      window.localStorage.setItem("alfie.mining2.nav", current ? "closed" : "open");
+      return !current;
+    });
   };
 
   const isActive = (to: string) => (to === "/" ? path === "/" : path === to || path.startsWith(`${to}/`));
@@ -349,6 +358,16 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
           })}
         </nav>
         <div className="mt-auto flex flex-col items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleNav}
+            title={navOpen ? "Close navigation" : "Expand navigation"}
+            aria-label={navOpen ? "Close navigation" : "Expand navigation"}
+            aria-expanded={navOpen}
+            className="flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          >
+            {navOpen ? <ChevronLeft className="size-[18px]" /> : <ChevronRight className="size-[18px]" />}
+          </button>
           <Link to="/settings" title="Settings" className="flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
             <Settings className="size-[18px]" strokeWidth={1.8} />
           </Link>
@@ -357,7 +376,7 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
       </aside>
 
       {/* Side nav, Home to Settings */}
-      <aside className="hidden w-[232px] shrink-0 flex-col border-r border-border bg-sidebar md:flex">
+      <aside className={`hidden shrink-0 flex-col overflow-hidden border-r border-border bg-sidebar transition-[width] duration-200 ease-out md:flex ${navOpen ? "w-[232px]" : "w-0 border-r-0"}`}>
         <div className="relative px-3 pt-3">
           <button type="button" onClick={() => setWorkspaceOpen((v) => !v)} className="flex w-full items-center gap-2.5 rounded-md px-1 py-1 text-left hover:bg-secondary/60" aria-label="Switch workspace" aria-expanded={workspaceOpen}>
             <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-ink text-ink-foreground"><Building2 className="size-4" /></span>
