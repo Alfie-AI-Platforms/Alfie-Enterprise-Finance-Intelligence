@@ -78,13 +78,21 @@ const quickActions: readonly (readonly [string, string])[] = [
 
 export function MiningHome() {
   const [actionsOpen, setActionsOpen] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(true);
   useEffect(() => {
     try {
       setActionsOpen(window.localStorage.getItem("alfie.mining2.actions") !== "closed");
+      setFiltersOpen(window.localStorage.getItem("alfie.mining2.filters") !== "closed");
     } catch {
       setActionsOpen(true);
     }
   }, []);
+  const toggleFilters = () => {
+    setFiltersOpen((current) => {
+      window.localStorage.setItem("alfie.mining2.filters", current ? "closed" : "open");
+      return !current;
+    });
+  };
   const toggleActions = () => {
     setActionsOpen((current) => {
       window.localStorage.setItem("alfie.mining2.actions", current ? "closed" : "open");
@@ -137,7 +145,21 @@ export function MiningHome() {
   return (
     <div className="flex min-h-full">
       {/* Filter column */}
+      {filtersOpen ? (
       <aside className="hidden w-[250px] shrink-0 border-r border-border px-4 py-3 lg:block">
+        <div className="flex items-center justify-between pb-1">
+          <p className="text-sm font-semibold">Filters</p>
+          <button
+            type="button"
+            onClick={toggleFilters}
+            title="Collapse filters"
+            aria-label="Collapse filters"
+            aria-expanded={filtersOpen}
+            className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          >
+            <ChevronLeft className="size-4" />
+          </button>
+        </div>
         <FilterSection title="Status">
           <div className="flex flex-wrap gap-1.5">
             {(["All", "Needs you", "With you"] as const).map((s) => (
@@ -200,6 +222,20 @@ export function MiningHome() {
           </div>
         </FilterSection>
       </aside>
+      ) : (
+        <div className="hidden shrink-0 border-r border-border px-1.5 py-3 lg:block">
+          <button
+            type="button"
+            onClick={toggleFilters}
+            title="Expand filters"
+            aria-label="Expand filters"
+            aria-expanded={filtersOpen}
+            className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          >
+            <ChevronRight className="size-4" />
+          </button>
+        </div>
+      )}
 
       {/* Work grid */}
       <section className="min-w-0 flex-1 px-4 py-3">
