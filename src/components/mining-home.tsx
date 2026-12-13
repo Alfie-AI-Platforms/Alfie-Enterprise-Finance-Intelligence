@@ -11,6 +11,7 @@ import {
   Landmark,
   Pickaxe,
   Receipt,
+  SlidersHorizontal,
   Sparkle,
   TrendingUp,
   Wallet,
@@ -55,19 +56,6 @@ const ITEMS: WorkItem[] = [
   { id: "12", name: "13 week cash forecast", detail: "7 accounts · CAD equivalent", amount: 58600000, amountLabel: "$58.6M", tile: "#c5cbe8", icon: TrendingUp, site: "All sites", module: "Treasury", status: "With you", source: "Bank feeds", to: "/treasury" },
 ];
 
-function FilterSection({ title, children, open = true }: { title: string; children?: React.ReactNode; open?: boolean }) {
-  const [isOpen, setIsOpen] = useState(open);
-  return (
-    <div className="border-b border-border py-3">
-      <button type="button" onClick={() => setIsOpen(!isOpen)} className="flex w-full items-center justify-between text-sm font-semibold">
-        {title}
-        <ChevronDown className={`size-4 text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""}`} />
-      </button>
-      {isOpen && children ? <div className="mt-3">{children}</div> : null}
-    </div>
-  );
-}
-
 const quickActions: readonly (readonly [string, string])[] = [
   ["Prepare a Journal Entry", "/accounting"],
   ["Review Bills for Approval", "/payables"],
@@ -77,22 +65,16 @@ const quickActions: readonly (readonly [string, string])[] = [
 ];
 
 export function MiningHome() {
-  const [actionsOpen, setActionsOpen] = useState(true);
-  const [filtersOpen, setFiltersOpen] = useState(true);
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   useEffect(() => {
     try {
-      setActionsOpen(window.localStorage.getItem("alfie.mining2.actions") !== "closed");
-      setFiltersOpen(window.localStorage.getItem("alfie.mining2.filters") !== "closed");
+      setActionsOpen(window.localStorage.getItem("alfie.mining2.actions") === "open");
     } catch {
-      setActionsOpen(true);
+      setActionsOpen(false);
     }
   }, []);
-  const toggleFilters = () => {
-    setFiltersOpen((current) => {
-      window.localStorage.setItem("alfie.mining2.filters", current ? "closed" : "open");
-      return !current;
-    });
-  };
+  const toggleFilters = () => setFiltersOpen((current) => !current);
   const toggleActions = () => {
     setActionsOpen((current) => {
       window.localStorage.setItem("alfie.mining2.actions", current ? "closed" : "open");
@@ -142,105 +124,31 @@ export function MiningHome() {
     setApplied([0, Number.MAX_SAFE_INTEGER]);
   };
 
+  const activeFilterCount =
+    (status !== "All" ? 1 : 0) +
+    (site !== "All sites" ? 1 : 0) +
+    (query ? 1 : 0) +
+    (applied[1] !== Number.MAX_SAFE_INTEGER ? 1 : 0) +
+    Object.values(sources).filter((v) => !v).length;
+
   return (
     <div className="flex min-h-full">
-      {/* Filter column */}
-      {filtersOpen ? (
-      <aside className="hidden w-[250px] shrink-0 border-r border-border px-4 py-3 lg:block">
-        <div className="flex items-center justify-between pb-1">
-          <p className="text-sm font-semibold">Filters</p>
-          <button
-            type="button"
-            onClick={toggleFilters}
-            title="Collapse filters"
-            aria-label="Collapse filters"
-            aria-expanded={filtersOpen}
-            className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-          >
-            <ChevronLeft className="size-4" />
-          </button>
-        </div>
-        <FilterSection title="Status">
-          <div className="flex flex-wrap gap-1.5">
-            {(["All", "Needs you", "With you"] as const).map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setStatus(s)}
-                className={`rounded-md px-2.5 py-1 text-[13px] font-medium transition-colors ${status === s ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        </FilterSection>
-        <FilterSection title="Site">
-          <div className="space-y-1">
-            {sites.map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setSite(s)}
-                className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-[13px] transition-colors hover:bg-secondary/60 ${site === s ? "bg-secondary font-medium text-foreground" : "text-muted-foreground"}`}
-              >
-                {s}
-                <span>{s === "All sites" ? ITEMS.length : ITEMS.filter((i) => i.site === s).length}</span>
-              </button>
-            ))}
-          </div>
-        </FilterSection>
-        <FilterSection title="Amount">
-          <div className="flex items-center gap-2">
-            <input value={min} onChange={(e) => setMin(e.target.value)} className="h-8 w-full rounded-md border border-border bg-secondary/50 px-2 text-[13px] outline-none" aria-label="Minimum amount in thousands" />
-            <span className="text-muted-foreground">to</span>
-            <input value={max} onChange={(e) => setMax(e.target.value)} className="h-8 w-full rounded-md border border-border bg-secondary/50 px-2 text-[13px] outline-none" aria-label="Maximum amount in thousands" />
-          </div>
-          <p className="mt-1.5 text-[12px] text-muted-foreground">Thousands of CAD</p>
-          <button type="button" onClick={() => setApplied([(Number(min) || 0) * 1000, (Number(max) || 0) * 1000])} className="mt-2 h-8 w-full rounded-md bg-secondary text-[13px] font-medium hover:bg-secondary/70">
-            Apply
-          </button>
-        </FilterSection>
-        <FilterSection title="Sources">
-          <div className="space-y-2">
-            {Object.keys(sources).map((source) => (
-              <label key={source} className="flex cursor-pointer items-center gap-2 text-[13px]">
-                <input type="checkbox" checked={sources[source]} onChange={(e) => setSources({ ...sources, [source]: e.target.checked })} className="size-3.5 accent-current" />
-                <span className="flex-1">{source}</span>
-                <span className="text-muted-foreground">{sourceCounts[source] ?? 0}</span>
-              </label>
-            ))}
-          </div>
-        </FilterSection>
-        <FilterSection title="Module">
-          <div className="space-y-2 text-[13px] text-muted-foreground">
-            {Array.from(new Set(ITEMS.map((i) => i.module))).map((module) => (
-              <button key={module} type="button" onClick={() => setQuery(module)} className="flex w-full items-center justify-between hover:text-foreground">
-                <span>{module}</span>
-                <span>{ITEMS.filter((i) => i.module === module).length}</span>
-              </button>
-            ))}
-          </div>
-        </FilterSection>
-      </aside>
-      ) : (
-        <div className="hidden shrink-0 border-r border-border px-1.5 py-3 lg:block">
-          <button
-            type="button"
-            onClick={toggleFilters}
-            title="Expand filters"
-            aria-label="Expand filters"
-            aria-expanded={filtersOpen}
-            className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-          >
-            <ChevronRight className="size-4" />
-          </button>
-        </div>
-      )}
-
-      {/* Work grid */}
-      <section className="min-w-0 flex-1 px-4 py-3">
+      {/* Work grid with top filter bar */}
+      <section className="min-w-0 flex-1 px-5 py-4">
         <div className="flex items-center gap-2.5">
           <p className="flex-1 text-sm font-semibold">Your queue</p>
+          <button
+            type="button"
+            onClick={toggleFilters}
+            aria-expanded={filtersOpen}
+            className={`flex h-8 items-center gap-1.5 rounded-md border px-3 text-[13px] font-medium transition-colors ${filtersOpen ? "border-foreground/40 bg-secondary text-foreground" : "border-border text-muted-foreground hover:bg-secondary/60 hover:text-foreground"}`}
+          >
+            <SlidersHorizontal className="size-3.5" /> Filters
+            {activeFilterCount > 0 ? (
+              <span className="flex size-4.5 items-center justify-center rounded-full bg-foreground px-1 text-[12px] font-semibold text-background">{activeFilterCount}</span>
+            ) : null}
+            <ChevronDown className={`size-3.5 transition-transform ${filtersOpen ? "rotate-180" : ""}`} />
+          </button>
           <select value={sort} onChange={(e) => setSort(e.target.value)} className="select-chevron h-8 rounded-md border border-border bg-secondary/50 pl-2 text-[13px] outline-none" aria-label="Sort work items">
             <option value="low">Amount low to high</option>
             <option value="high">Amount high to low</option>
@@ -249,6 +157,67 @@ export function MiningHome() {
             <TrendingUp className="size-3.5" /> Insights
           </Link>
         </div>
+
+        {filtersOpen ? (
+          <div className="mt-3 grid gap-x-8 gap-y-4 rounded-[10px] border border-border bg-card px-5 py-4 sm:grid-cols-2 xl:grid-cols-5">
+            <div>
+              <p className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Status</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {(["All", "Needs you", "With you"] as const).map((st) => (
+                  <button key={st} type="button" onClick={() => setStatus(st)} className={`rounded-md px-2.5 py-1 text-[13px] font-medium transition-colors ${status === st ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                    {st}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Site</p>
+              <div className="mt-2 space-y-1">
+                {sites.map((st) => (
+                  <button key={st} type="button" onClick={() => setSite(st)} className={`flex w-full items-center justify-between rounded-md px-2 py-1 text-[13px] transition-colors hover:bg-secondary/60 ${site === st ? "bg-secondary font-medium text-foreground" : "text-muted-foreground"}`}>
+                    {st}
+                    <span>{st === "All sites" ? ITEMS.length : ITEMS.filter((i) => i.site === st).length}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Amount</p>
+              <div className="mt-2 flex items-center gap-2">
+                <input value={min} onChange={(e) => setMin(e.target.value)} className="h-8 w-full rounded-md border border-border bg-secondary/50 px-2 text-[13px] outline-none" aria-label="Minimum amount in thousands" />
+                <span className="text-muted-foreground">to</span>
+                <input value={max} onChange={(e) => setMax(e.target.value)} className="h-8 w-full rounded-md border border-border bg-secondary/50 px-2 text-[13px] outline-none" aria-label="Maximum amount in thousands" />
+              </div>
+              <p className="mt-1.5 text-[12px] text-muted-foreground">Thousands of CAD</p>
+              <button type="button" onClick={() => setApplied([(Number(min) || 0) * 1000, (Number(max) || 0) * 1000])} className="mt-2 h-8 w-full rounded-md bg-secondary text-[13px] font-medium hover:bg-secondary/70">
+                Apply
+              </button>
+            </div>
+            <div>
+              <p className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Sources</p>
+              <div className="mt-2 space-y-2">
+                {Object.keys(sources).map((source) => (
+                  <label key={source} className="flex cursor-pointer items-center gap-2 text-[13px]">
+                    <input type="checkbox" checked={sources[source]} onChange={(e) => setSources({ ...sources, [source]: e.target.checked })} className="size-3.5 accent-current" />
+                    <span className="flex-1">{source}</span>
+                    <span className="text-muted-foreground">{sourceCounts[source] ?? 0}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Module</p>
+              <div className="mt-2 space-y-1.5 text-[13px] text-muted-foreground">
+                {Array.from(new Set(ITEMS.map((i) => i.module))).map((module) => (
+                  <button key={module} type="button" onClick={() => setQuery(query === module ? "" : module)} className={`flex w-full items-center justify-between hover:text-foreground ${query === module ? "font-medium text-foreground" : ""}`}>
+                    <span>{module}</span>
+                    <span>{ITEMS.filter((i) => i.module === module).length}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : null}
 
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
           {status !== "All" ? (
@@ -261,12 +230,14 @@ export function MiningHome() {
               {site} <X className="size-3 text-muted-foreground" />
             </button>
           ) : null}
+          {applied[1] !== Number.MAX_SAFE_INTEGER ? (
           <span className="flex items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 text-[13px] font-medium">
             Amount: {min} to {max}K CAD
             <button type="button" onClick={() => setApplied([0, Number.MAX_SAFE_INTEGER])} aria-label="Clear amount filter">
               <X className="size-3 text-muted-foreground" />
             </button>
           </span>
+          ) : null}
           {query ? (
             <button type="button" onClick={() => setQuery("")} className="flex items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 text-[13px] font-medium">
               {query} <X className="size-3 text-muted-foreground" />
@@ -281,14 +252,14 @@ export function MiningHome() {
           {visible.length} work items
         </p>
 
-        <div className="mt-2.5 grid grid-cols-2 gap-3.5 pb-4 xl:grid-cols-4">
+        <div className="mt-2.5 grid grid-cols-1 gap-4 pb-4 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((item) => (
-            <Link key={item.id} to={item.to} className="flex flex-col rounded-[10px] border border-border bg-card p-3.5 transition-colors hover:bg-secondary/40">
+            <Link key={item.id} to={item.to} className="flex flex-col rounded-[10px] border border-border bg-card p-4.5 transition-colors hover:bg-secondary/40">
               <div className="flex items-center gap-2">
                 <span className="flex size-7 shrink-0 items-center justify-center rounded-md" style={{ backgroundColor: item.tile }}>
                   <item.icon className="size-4" style={{ color: "rgba(20,24,32,0.82)" }} strokeWidth={1.7} />
                 </span>
-                <p className="min-w-0 flex-1 truncate text-[12px] font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="min-w-0 flex-1 text-[13px] font-medium text-muted-foreground">
                   {item.module} · {item.site}
                 </p>
                 <span className={`shrink-0 rounded-full px-2 py-0.5 text-[12px] font-medium ${item.status === "Needs you" ? "bg-status-paused text-status-paused-foreground" : "bg-secondary text-secondary-foreground"}`}>

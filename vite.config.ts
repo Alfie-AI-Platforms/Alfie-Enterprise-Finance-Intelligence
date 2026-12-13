@@ -180,8 +180,8 @@ export default defineConfig(({ command }) => ({
         // Stamp every chunk with the deploy id so a browser that
         // cached a failed fetch from a previous deploy never
         // reuses that failure for the new build's pages.
-        chunkFileNames: `assets/[name]-[hash]-${(process.env.BUILD_STAMP ?? "dev").slice(0, 8)}.js`,
-        entryFileNames: `assets/[name]-[hash]-${(process.env.BUILD_STAMP ?? "dev").slice(0, 8)}.js`,
+        chunkFileNames: `assets/[name]-[hash]-${(process.env['BUILD_STAMP'] ?? "dev").slice(0, 8)}.js`,
+        entryFileNames: `assets/[name]-[hash]-${(process.env['BUILD_STAMP'] ?? "dev").slice(0, 8)}.js`,
       },
     },
   },

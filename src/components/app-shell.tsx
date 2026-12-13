@@ -530,13 +530,16 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
                 </span>
                 <h1 className="text-[17px] font-semibold leading-none">{moduleLabel}</h1>
               </div>
+              {path === "/" ? (
               <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">
                 <span className="rounded bg-secondary px-1.5 py-0.5">SAP S/4HANA</span>
                 <span>3 Sites</span>
                 <span>Nov 2026</span>
                 <span className="rounded bg-secondary px-1.5 py-0.5">Copperline JV 40%</span>
               </p>
+              ) : null}
             </div>
+            {path === "/" ? (
             <div className="ml-auto hidden items-start gap-7 xl:flex">
               {miningStats.map(([label, value]) => (
                 <div key={label} className="text-right">
@@ -545,6 +548,7 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
                 </div>
               ))}
             </div>
+            ) : null}
           </div>
           {tabs ? (
             <nav className="mt-3.5 flex items-center gap-5 overflow-x-auto border-b border-border" aria-label="Sub-pages">
