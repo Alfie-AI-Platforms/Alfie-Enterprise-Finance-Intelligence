@@ -338,8 +338,8 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
 
   return (
     <div className="mining2-type flex h-screen overflow-hidden bg-background text-foreground">
-      {/* Slim icon rail */}
-      <aside className="flex w-11 shrink-0 flex-col items-center border-r border-border py-2.5">
+      {/* Slim icon rail: always black, icons white, day and night */}
+      <aside className="flex w-11 shrink-0 flex-col items-center bg-black py-2.5 text-white">
         <Link to="/" className="alfie-gradient flex size-7 items-center justify-center rounded-full text-white" title="Alfie Home">
           <Mountain className="size-4" />
         </Link>
@@ -353,7 +353,7 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
                 key={group.title || "home"}
                 to={first[1]}
                 title={group.title || "Home"}
-                className={`flex size-8 items-center justify-center rounded-lg transition-colors hover:bg-secondary ${active ? "bg-secondary text-foreground" : "text-muted-foreground"}`}
+                className={`flex size-8 items-center justify-center rounded-lg text-white transition-colors hover:bg-white/10 ${active ? "bg-white/15" : "opacity-70 hover:opacity-100"}`}
               >
                 <Icon className="size-[18px]" strokeWidth={1.8} />
               </Link>
@@ -367,11 +367,11 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
             title={navOpen ? "Close navigation" : "Expand navigation"}
             aria-label={navOpen ? "Close navigation" : "Expand navigation"}
             aria-expanded={navOpen}
-            className="flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            className="flex size-8 items-center justify-center rounded-lg text-white opacity-70 transition-colors hover:bg-white/10 hover:opacity-100"
           >
             {navOpen ? <ChevronLeft className="size-[18px]" /> : <ChevronRight className="size-[18px]" />}
           </button>
-          <Link to="/settings" title="Settings" className="flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+          <Link to="/settings" title="Settings" className="flex size-8 items-center justify-center rounded-lg text-white opacity-70 transition-colors hover:bg-white/10 hover:opacity-100">
             <Settings className="size-[18px]" strokeWidth={1.8} />
           </Link>
           <div className="flex size-7 items-center justify-center rounded-full bg-avatar text-[10px] font-semibold text-avatar-foreground">{activeWorkspace.userInitials}</div>
