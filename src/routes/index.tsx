@@ -6,7 +6,8 @@ import { AlfieComposer } from "@/components/alfie-composer";
 import { AlfieChip, AlfieMark, SectionLabel } from "@/components/alfie-ui";
 import { Button } from "@/components/ui/button";
 import { homeActivities, homeContextItems, homeMetrics, homePrompts, homeQueue, homeRecentFiles, type FileLink } from "@/lib/home-data";
-import { activeWorkspace } from "@/lib/workspace";
+import { activeWorkspace, activeWorkspaceId } from "@/lib/workspace";
+import { MiningOpenSea } from "@/components/mining-opensea";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [{ title: "Alfie Enterprise Finance AI | Finance Workspace" }, { name: "description", content: "Your AI-native workspace for accounting, close, payables, receivables, treasury and planning." }, { property: "og:title", content: "Alfie Enterprise Finance AI" }, { property: "og:description", content: "Understand, analyze, and act across your finance operations with Alfie." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -26,6 +27,7 @@ const activities = homeActivities;
 const contextItems = homeContextItems;
 
 function Index() {
+  if (activeWorkspaceId === "mining") return <MiningOpenSea />;
   const [prompt, setPrompt] = useState("");
   const [submitted, setSubmitted] = useState("");
   const [rightPanel, setRightPanel] = useState(true);
