@@ -111,15 +111,28 @@ jobs:
           # hold a cached index.html that still references the previous
           # build's chunks. Deleting them left the site blank until
           # caches caught up. Old assets accumulate harmlessly.
-          rsync -a --checksum --exclude .git --exclude assets snapshot/ publish/
-          mkdir -p publish/assets
-          rsync -a --checksum snapshot/assets/ publish/assets/
-          # The shell files must always land, whatever rsync decides.
-          cp snapshot/index.html snapshot/404.html snapshot/_shell.html publish/
-          grep -aoE 'assets/index-[A-Za-z0-9_-]+\.js' publish/index.html | head -1
           cd publish
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          cd ..
+          # Phase 1: assets first, so page chunks exist on the CDN
+          # before any shell references them.
+          mkdir -p publish/assets
+          rsync -a --checksum snapshot/assets/ publish/assets/
+          cd publish && git add assets && cd ..
+          if git -C publish diff --cached --quiet; then
+            echo "Assets unchanged."
+          else
+            git -C publish commit --quiet -m "Assets for ${SHA}"
+            git -C publish push --quiet origin gh-pages
+            echo "Assets published, waiting for CDN."
+            sleep 45
+          fi
+          # Phase 2: shell and everything else.
+          rsync -a --checksum --exclude .git --exclude assets snapshot/ publish/
+          cp snapshot/index.html snapshot/404.html snapshot/_shell.html publish/
+          grep -aoE 'assets/index-[A-Za-z0-9_-]+\.js' publish/index.html | head -1
+          cd publish
           git add -A
           if git diff --cached --quiet; then
             echo "Snapshot unchanged, nothing to publish."
