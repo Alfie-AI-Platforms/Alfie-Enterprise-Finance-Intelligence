@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ArrowLeftRight, Bell, BookOpen, Bot, Boxes, Building2, Calculator, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleDollarSign, ClipboardCheck, ClipboardList, Coins, CreditCard, FileBarChart, FolderOpen, HardHat, House, Landmark, Menu, MessageSquareText, Moon, Network, Receipt, Rocket, Scale, ScrollText, Settings, ShieldCheck, Sparkles, Sun, TrendingUp, User, Users, WandSparkles, X, Zap, LifeBuoy, LogOut, SlidersHorizontal, Mountain, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, Bell, BookOpen, Bot, Boxes, Building2, Calculator, ChevronDown, ChevronLeft, ChevronRight, CircleDollarSign, ClipboardCheck, ClipboardList, Coins, CreditCard, FileBarChart, FolderOpen, HardHat, House, Landmark, Menu, MessageSquareText, Moon, Network, Receipt, Rocket, Scale, ScrollText, Settings, ShieldCheck, Sparkles, Sun, TrendingUp, User, Users, WandSparkles, X, Zap, LifeBuoy, LogOut, SlidersHorizontal, Mountain, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { notifications, type NotificationItem, type NotificationKind } from "@/lib/notifications-data";
 import { searchEntries, type SearchEntry } from "@/lib/search-data";
@@ -102,7 +102,7 @@ function StandardShell({ children, rightPanel }: { children: ReactNode; rightPan
     });
   };
 
-  return <div className="mining2-type flex h-screen overflow-hidden bg-background text-foreground">
+  return <div className="flex h-screen overflow-hidden bg-background text-foreground">
     {mobileOpen ? <div className="fixed inset-0 z-30 bg-overlay lg:hidden" onClick={() => setMobileOpen(false)} /> : null}
     <aside className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-border bg-sidebar transition-[width,transform] duration-200 ease-out lg:relative lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"} ${collapsed ? "w-[72px]" : "w-[248px]"}`}>
       <div className={`flex h-16 shrink-0 items-center ${collapsed ? "justify-center" : "justify-between px-3"}`}>
@@ -286,14 +286,12 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(true);
-  const [subNavOpen, setSubNavOpen] = useState(true);
   const [readIds, setReadIds] = useState<string[]>([]);
   const unreadCount = notifications.filter((n) => !readIds.includes(n.id)).length;
 
   useEffect(() => {
     try {
       setNavOpen(window.localStorage.getItem("alfie.mining2.nav") !== "closed");
-      setSubNavOpen(window.localStorage.getItem("alfie.mining2.subnav") !== "closed");
       const raw = window.localStorage.getItem("alfie.notifications.v1");
       if (raw) setReadIds(JSON.parse(raw) as string[]);
     } catch {
@@ -323,13 +321,6 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
     }
   };
 
-  const toggleSubNav = () => {
-    setSubNavOpen((current) => {
-      window.localStorage.setItem("alfie.mining2.subnav", current ? "closed" : "open");
-      return !current;
-    });
-  };
-
   const toggleNav = () => {
     setNavOpen((current) => {
       window.localStorage.setItem("alfie.mining2.nav", current ? "closed" : "open");
@@ -346,7 +337,7 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
   const activeGroup = groups.find((g) => g.items.some(([, to]) => isActive(to)))?.title ?? "";
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background text-foreground">
+    <div className="mining2-type flex h-screen overflow-hidden bg-background text-foreground">
       {/* Slim icon rail */}
       <aside className="flex w-11 shrink-0 flex-col items-center border-r border-border py-2.5">
         <Link to="/" className="alfie-gradient flex size-7 items-center justify-center rounded-full text-white" title="Alfie Home">
@@ -390,7 +381,8 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
       {/* Side nav, Home to Settings */}
       <aside className={`hidden shrink-0 flex-col overflow-hidden border-r border-border bg-sidebar transition-[width] duration-200 ease-out md:flex ${navOpen ? "w-[232px]" : "w-0 border-r-0"}`}>
         <div className="relative px-3 pt-3">
-          <button type="button" onClick={() => setWorkspaceOpen((v) => !v)} className="flex w-full items-center gap-2.5 rounded-md px-1 py-1 text-left hover:bg-secondary/60" aria-label="Switch workspace" aria-expanded={workspaceOpen}>
+          <div className="flex items-center gap-1">
+          <button type="button" onClick={() => setWorkspaceOpen((v) => !v)} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-1 py-1 text-left hover:bg-secondary/60" aria-label="Switch workspace" aria-expanded={workspaceOpen}>
             <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-ink text-ink-foreground"><Building2 className="size-4" /></span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold">{activeWorkspace.companyShort}</span>
@@ -398,6 +390,17 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
             </span>
             <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
           </button>
+          <button
+            type="button"
+            onClick={toggleNav}
+            title="Collapse navigation"
+            aria-label="Collapse navigation"
+            aria-expanded={navOpen}
+            className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          >
+            <ChevronLeft className="size-4" />
+          </button>
+          </div>
           {workspaceOpen ? (
             <>
               <button type="button" aria-hidden="true" tabIndex={-1} className="fixed inset-0 z-40 cursor-default" onClick={() => setWorkspaceOpen(false)} />
@@ -549,43 +552,17 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
             </div>
           </div>
           {tabs ? (
-            subNavOpen ? (
-              <nav className="mt-3.5 flex items-center gap-5 overflow-x-auto border-b border-border" aria-label="Sub-pages">
-                {tabs.map(([label, to]) => {
-                  const active = to === `/${section}` ? path === to : path.startsWith(to);
-                  return (
-                    <Link key={to} to={to} className={`relative whitespace-nowrap pb-2 text-sm font-medium ${active ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
-                      {label}
-                      {active ? <span className="absolute inset-x-0 -bottom-px h-0.5 bg-foreground" /> : null}
-                    </Link>
-                  );
-                })}
-                <button
-                  type="button"
-                  onClick={toggleSubNav}
-                  title="Collapse sub-navigation"
-                  aria-label="Collapse sub-navigation"
-                  aria-expanded={subNavOpen}
-                  className="ml-auto flex size-7 shrink-0 items-center justify-center rounded-md pb-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                >
-                  <ChevronUp className="size-4" />
-                </button>
-              </nav>
-            ) : (
-              <div className="mt-2 flex items-center border-b border-border pb-1.5">
-                <button
-                  type="button"
-                  onClick={toggleSubNav}
-                  title="Expand sub-navigation"
-                  aria-label="Expand sub-navigation"
-                  aria-expanded={subNavOpen}
-                  className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                >
-                  <ChevronDown className="size-4" />
-                  {tabs.find(([, to]) => (to === `/${section}` ? path === to : path.startsWith(to)))?.[0] ?? "Sub-pages"}
-                </button>
-              </div>
-            )
+            <nav className="mt-3.5 flex items-center gap-5 overflow-x-auto border-b border-border" aria-label="Sub-pages">
+              {tabs.map(([label, to]) => {
+                const active = to === `/${section}` ? path === to : path.startsWith(to);
+                return (
+                  <Link key={to} to={to} className={`relative whitespace-nowrap pb-2 text-sm font-medium ${active ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                    {label}
+                    {active ? <span className="absolute inset-x-0 -bottom-px h-0.5 bg-foreground" /> : null}
+                  </Link>
+                );
+              })}
+            </nav>
           ) : (
             <div className="mt-3.5 border-b border-border" />
           )}
