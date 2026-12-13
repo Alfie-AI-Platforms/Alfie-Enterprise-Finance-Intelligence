@@ -2,6 +2,9 @@ import { Link } from "@tanstack/react-router";
 import {
   BookOpen,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
   CircleDollarSign,
   ClipboardCheck,
   FileBarChart,
@@ -14,7 +17,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 /* Mining 2 home, work first: filter column and compact work
    cards open the page, Alfie on demand through the top search
@@ -65,7 +68,29 @@ function FilterSection({ title, children, open = true }: { title: string; childr
   );
 }
 
+const quickActions: readonly (readonly [string, string])[] = [
+  ["Prepare a Journal Entry", "/accounting"],
+  ["Review Bills for Approval", "/payables"],
+  ["Run Close Checklist", "/close"],
+  ["Generate Report", "/reports"],
+  ["View Cash Forecast", "/treasury"],
+];
+
 export function MiningHome() {
+  const [actionsOpen, setActionsOpen] = useState(true);
+  useEffect(() => {
+    try {
+      setActionsOpen(window.localStorage.getItem("alfie.mining2.actions") !== "closed");
+    } catch {
+      setActionsOpen(true);
+    }
+  }, []);
+  const toggleActions = () => {
+    setActionsOpen((current) => {
+      window.localStorage.setItem("alfie.mining2.actions", current ? "closed" : "open");
+      return !current;
+    });
+  };
   const [status, setStatus] = useState<"All" | WorkItem["status"]>("Needs you");
   const [site, setSite] = useState("All sites");
   const [query, setQuery] = useState("");
@@ -258,6 +283,50 @@ export function MiningHome() {
           </Link>
         </div>
       </section>
+
+      {/* Quick actions rail, collapsible */}
+      {actionsOpen ? (
+        <aside className="hidden w-[230px] shrink-0 border-l border-border px-4 py-3 xl:block" aria-label="Quick actions">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-semibold">Quick actions</p>
+            <button
+              type="button"
+              onClick={toggleActions}
+              title="Collapse quick actions"
+              aria-label="Collapse quick actions"
+              aria-expanded={actionsOpen}
+              className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              <ChevronRight className="size-4" />
+            </button>
+          </div>
+          <div className="mt-2 space-y-0.5">
+            {quickActions.map(([label, to]) => (
+              <Link
+                key={label}
+                to={to}
+                className="flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground"
+              >
+                <Plus className="size-3.5 shrink-0" />
+                {label}
+              </Link>
+            ))}
+          </div>
+        </aside>
+      ) : (
+        <div className="hidden shrink-0 border-l border-border px-1.5 py-3 xl:block">
+          <button
+            type="button"
+            onClick={toggleActions}
+            title="Expand quick actions"
+            aria-label="Expand quick actions"
+            aria-expanded={actionsOpen}
+            className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          >
+            <ChevronLeft className="size-4" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
