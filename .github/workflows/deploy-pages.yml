@@ -45,7 +45,9 @@ jobs:
           PY
 
       - name: Build the SPA snapshot
-        run: npm run build -- --base=/Alfie-Enterprise-Finance-Intelligence/
+        run: |
+          rm -rf .output snapshot publish
+          npm run build -- --base=/Alfie-Enterprise-Finance-Intelligence/
 
       - name: Stage the snapshot
         run: |
