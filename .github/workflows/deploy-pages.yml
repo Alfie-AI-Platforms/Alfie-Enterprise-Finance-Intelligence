@@ -111,9 +111,12 @@ jobs:
           # hold a cached index.html that still references the previous
           # build's chunks. Deleting them left the site blank until
           # caches caught up. Old assets accumulate harmlessly.
-          rsync -a --exclude .git --exclude assets snapshot/ publish/
+          rsync -a --checksum --exclude .git --exclude assets snapshot/ publish/
           mkdir -p publish/assets
-          rsync -a snapshot/assets/ publish/assets/
+          rsync -a --checksum snapshot/assets/ publish/assets/
+          # The shell files must always land, whatever rsync decides.
+          cp snapshot/index.html snapshot/404.html snapshot/_shell.html publish/
+          grep -aoE 'assets/index-[A-Za-z0-9_-]+\.js' publish/index.html | head -1
           cd publish
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
