@@ -47,7 +47,7 @@ jobs:
       - name: Build the SPA snapshot
         run: |
           rm -rf .output snapshot publish
-          npm run build -- --base=/Alfie-Enterprise-Finance-Intelligence/
+          BUILD_STAMP=${GITHUB_SHA} npm run build -- --base=/Alfie-Enterprise-Finance-Intelligence/
 
       - name: Stage the snapshot
         run: |
