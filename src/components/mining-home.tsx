@@ -1,4 +1,7 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { AlfieComposer } from "@/components/alfie-composer";
+import { AlfieMark } from "@/components/alfie-ui";
+import { homePrompts } from "@/lib/home-data";
 import {
   BookOpen,
   ChevronDown,
@@ -17,11 +20,11 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 
-/* Mining 2 home in the collection-page layout, optimized for the
-   mining workflow: filter column on the left (status, site,
-   amount, source), work items as a card grid, toolbar with
-   search and sort, action bar at the bottom. Layout only, all
-   content is Aurora Ridge work. Semantic tokens, day and night. */
+/* Mining 2 home, the middle path: Alfie conversation restored
+   above the work. Composer and suggested prompts first, then
+   the filter column and compact work cards, no image tiles.
+   Layout from the reference, content all Aurora Ridge work.
+   Semantic tokens, day and night. */
 
 interface WorkItem {
   id: string;
@@ -67,6 +70,8 @@ function FilterSection({ title, children, open = true }: { title: string; childr
 }
 
 export function MiningHome() {
+  const navigate = useNavigate();
+  const [prompt, setPrompt] = useState("");
   const [status, setStatus] = useState<"All" | WorkItem["status"]>("Needs you");
   const [site, setSite] = useState("All sites");
   const [query, setQuery] = useState("");
@@ -179,11 +184,33 @@ export function MiningHome() {
 
       {/* Work grid */}
       <section className="min-w-0 flex-1 px-4 py-3">
-        <div className="flex items-center gap-2.5">
-          <label className="flex h-8 min-w-[180px] flex-1 items-center gap-2 rounded-md border border-border bg-secondary/50 px-3">
-            <Search className="size-3.5 shrink-0 text-muted-foreground" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by item, site or module" className="w-full bg-transparent text-[13px] outline-none placeholder:text-muted-foreground" />
-          </label>
+        <div className="flex items-start gap-3">
+          <AlfieMark className="mt-1 size-9 shrink-0 rounded-xl" />
+          <div className="min-w-0 flex-1">
+            <AlfieComposer
+              value={prompt}
+              onChange={setPrompt}
+              onSend={() => navigate({ to: "/chats" })}
+              placeholder="Ask Alfie anything about Aurora Ridge finance operations…"
+            />
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {homePrompts.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setPrompt(item)}
+                  className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-[13px] text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground"
+                >
+                  <Sparkle className="size-3.5 shrink-0 text-primary" />
+                  {item}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-5 flex items-center gap-2.5">
+          <p className="flex-1 text-sm font-semibold">Your queue</p>
           <select value={sort} onChange={(e) => setSort(e.target.value)} className="select-chevron h-8 rounded-md border border-border bg-secondary/50 pl-2 text-[13px] outline-none" aria-label="Sort work items">
             <option value="low">Amount low to high</option>
             <option value="high">Amount high to low</option>
@@ -210,6 +237,11 @@ export function MiningHome() {
               <X className="size-3 text-muted-foreground" />
             </button>
           </span>
+          {query ? (
+            <button type="button" onClick={() => setQuery("")} className="flex items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 text-[13px] font-medium">
+              {query} <X className="size-3 text-muted-foreground" />
+            </button>
+          ) : null}
           <button type="button" onClick={clearAll} className="px-2 py-1 text-[13px] font-medium text-muted-foreground hover:text-foreground">
             Clear
           </button>
@@ -221,18 +253,21 @@ export function MiningHome() {
 
         <div className="mt-2.5 grid grid-cols-2 gap-3.5 pb-4 xl:grid-cols-4">
           {visible.map((item) => (
-            <Link key={item.id} to={item.to} className="overflow-hidden rounded-[10px] border border-border bg-card transition-transform hover:-translate-y-0.5">
-              <div className="flex aspect-[1.15] items-end justify-center" style={{ backgroundColor: item.tile }}>
-                <item.icon className="mb-[10%] size-28" style={{ color: "rgba(20,24,32,0.82)" }} strokeWidth={1.1} />
+            <Link key={item.id} to={item.to} className="flex flex-col rounded-[10px] border border-border bg-card p-3.5 transition-colors hover:bg-secondary/40">
+              <div className="flex items-center gap-2">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-md" style={{ backgroundColor: item.tile }}>
+                  <item.icon className="size-4" style={{ color: "rgba(20,24,32,0.82)" }} strokeWidth={1.7} />
+                </span>
+                <p className="min-w-0 flex-1 truncate text-[12px] font-medium uppercase tracking-wide text-muted-foreground">
+                  {item.module} · {item.site}
+                </p>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[12px] font-medium ${item.status === "Needs you" ? "bg-status-paused text-status-paused-foreground" : "bg-secondary text-secondary-foreground"}`}>
+                  {item.status}
+                </span>
               </div>
-              <div className="p-2.5">
-                <div className="flex items-baseline justify-between gap-2">
-                  <p className="truncate text-[13px] font-semibold">{item.name}</p>
-                  <p className="shrink-0 text-[12px] text-muted-foreground">{item.site}</p>
-                </div>
-                <p className="mt-1.5 text-[13px] font-semibold">{item.amountLabel}</p>
-                <p className="mt-0.5 truncate text-[12px] text-muted-foreground">{item.detail}</p>
-              </div>
+              <p className="mt-3 line-clamp-2 min-h-10 text-sm font-semibold leading-5">{item.name}</p>
+              <p className="mt-2 text-lg font-semibold leading-none">{item.amountLabel}</p>
+              <p className="mt-2 line-clamp-2 text-[13px] leading-5 text-muted-foreground">{item.detail}</p>
             </Link>
           ))}
           {visible.length === 0 ? (
