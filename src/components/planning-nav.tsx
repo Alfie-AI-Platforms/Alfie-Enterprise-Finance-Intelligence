@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Info } from "lucide-react";
+import { activeWorkspaceId } from "@/lib/workspace";
 
 const tabs = [
   ["Overview", "/planning"],
@@ -11,6 +12,8 @@ const tabs = [
 ] as const;
 
 export function PlanningNav() {
+  // Mining shell carries sub-page tabs across the top.
+  if (activeWorkspaceId === "mining") return null;
   const path = useRouterState({ select: (s) => s.location.pathname });
   return (
     <nav
