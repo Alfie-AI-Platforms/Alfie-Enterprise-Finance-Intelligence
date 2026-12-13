@@ -1,7 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { AlfieComposer } from "@/components/alfie-composer";
-import { AlfieMark } from "@/components/alfie-ui";
-import { homePrompts } from "@/lib/home-data";
+import { Link } from "@tanstack/react-router";
 import {
   BookOpen,
   ChevronDown,
@@ -11,7 +8,6 @@ import {
   Landmark,
   Pickaxe,
   Receipt,
-  Search,
   Sparkle,
   TrendingUp,
   Wallet,
@@ -20,11 +16,11 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 
-/* Mining 2 home, the middle path: Alfie conversation restored
-   above the work. Composer and suggested prompts first, then
-   the filter column and compact work cards, no image tiles.
-   Layout from the reference, content all Aurora Ridge work.
-   Semantic tokens, day and night. */
+/* Mining 2 home, work first: filter column and compact work
+   cards open the page, Alfie on demand through the top search
+   and the Ask Alfie action. No image tiles. Layout from the
+   reference, content all Aurora Ridge work. Semantic tokens,
+   day and night. */
 
 interface WorkItem {
   id: string;
@@ -70,8 +66,6 @@ function FilterSection({ title, children, open = true }: { title: string; childr
 }
 
 export function MiningHome() {
-  const navigate = useNavigate();
-  const [prompt, setPrompt] = useState("");
   const [status, setStatus] = useState<"All" | WorkItem["status"]>("Needs you");
   const [site, setSite] = useState("All sites");
   const [query, setQuery] = useState("");
@@ -184,32 +178,7 @@ export function MiningHome() {
 
       {/* Work grid */}
       <section className="min-w-0 flex-1 px-4 py-3">
-        <div className="flex items-start gap-3">
-          <AlfieMark className="mt-1 size-9 shrink-0 rounded-xl" />
-          <div className="min-w-0 flex-1">
-            <AlfieComposer
-              value={prompt}
-              onChange={setPrompt}
-              onSend={() => navigate({ to: "/chats" })}
-              placeholder="Ask Alfie anything about Aurora Ridge finance operations…"
-            />
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {homePrompts.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => setPrompt(item)}
-                  className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-[13px] text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground"
-                >
-                  <Sparkle className="size-3.5 shrink-0 text-primary" />
-                  {item}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-5 flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5">
           <p className="flex-1 text-sm font-semibold">Your queue</p>
           <select value={sort} onChange={(e) => setSort(e.target.value)} className="select-chevron h-8 rounded-md border border-border bg-secondary/50 pl-2 text-[13px] outline-none" aria-label="Sort work items">
             <option value="low">Amount low to high</option>
