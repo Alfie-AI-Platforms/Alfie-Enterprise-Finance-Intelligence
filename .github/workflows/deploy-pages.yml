@@ -73,7 +73,13 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           git clone --quiet --branch gh-pages --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" publish
-          rsync -a --delete --exclude .git snapshot/ publish/
+          # Never delete hashed assets: browsers and the Pages CDN can
+          # hold a cached index.html that still references the previous
+          # build's chunks. Deleting them left the site blank until
+          # caches caught up. Old assets accumulate harmlessly.
+          rsync -a --exclude .git --exclude assets snapshot/ publish/
+          mkdir -p publish/assets
+          rsync -a snapshot/assets/ publish/assets/
           cd publish
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
