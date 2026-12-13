@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 
-/* Mining home in the collection-page layout, optimized for the
+/* Mining 2 home in the collection-page layout, optimized for the
    mining workflow: filter column on the left (status, site,
    amount, source), work items as a card grid, toolbar with
    search and sort, action bar at the bottom. Layout only, all

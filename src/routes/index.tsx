@@ -27,7 +27,7 @@ const activities = homeActivities;
 const contextItems = homeContextItems;
 
 function Index() {
-  if (activeWorkspaceId === "mining") return <AppShell><MiningHome /></AppShell>;
+  if (activeWorkspaceId === "mining2") return <AppShell><MiningHome /></AppShell>;
   const [prompt, setPrompt] = useState("");
   const [submitted, setSubmitted] = useState("");
   const [rightPanel, setRightPanel] = useState(true);

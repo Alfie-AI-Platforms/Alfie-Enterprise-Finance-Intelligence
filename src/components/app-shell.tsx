@@ -15,7 +15,7 @@ const workItems: readonly NavItem[] = [
   ...(activeWorkspace.id === "manufacturing"
     ? ([["Costing", "/costing", Calculator], ["Inventory", "/inventory", Boxes]] as readonly NavItem[])
     : []),
-  ...(activeWorkspace.id === "mining"
+  ...(activeWorkspace.id === "mining" || activeWorkspace.id === "mining2"
     ? ([["Capital Projects", "/projects", HardHat], ["Royalties", "/royalties", Coins]] as readonly NavItem[])
     : []),
   ...(activeWorkspace.id === "construction"
@@ -46,7 +46,7 @@ const notificationIcons: Record<NotificationKind, LucideIcon> = {
 };
 
 export function AppShell({ children, rightPanel }: { children: ReactNode; rightPanel?: ReactNode }) {
-  return activeWorkspace.id === "mining"
+  return activeWorkspace.id === "mining2"
     ? <MiningShell rightPanel={rightPanel}>{children}</MiningShell>
     : <StandardShell rightPanel={rightPanel}>{children}</StandardShell>;
 }
@@ -243,8 +243,9 @@ function SearchField() {
   </>;
 }
 
-/* Mining workspace shell: the collection-page layout applied to the
-   mining workflow, layout only. Slim icon rail, labelled side nav
+/* Mining 2 shell: the collection-page layout applied to the
+   mining workflow, layout only. Mining keeps the standard shell
+   so both builds can be compared in the workspace dropdown. Slim icon rail, labelled side nav
    from Home to Settings, top search bar in the same position with
    the day and night toggle at the top right, a workspace header
    with mining stats, and sub-page tabs across the top where a

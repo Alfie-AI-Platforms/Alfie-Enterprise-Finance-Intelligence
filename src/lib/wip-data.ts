@@ -1,4 +1,4 @@
-import { activeWorkspaceId } from "./workspace";
+import { dataWorkspaceId as activeWorkspaceId } from "./workspace";
 import * as enterprise from "./worlds/enterprise/wip-data";
 import * as manufacturing from "./worlds/manufacturing/wip-data";
 import * as mining from "./worlds/mining/wip-data";
