@@ -42,6 +42,16 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   useEffect(() => {
     reportError(error, { boundary: "tanstack_root_error_component" });
+    // A fresh deploy can briefly serve a shell whose page chunks
+    // are not on the CDN yet. One automatic reload fixes it.
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.includes("dynamically imported module")) {
+      const key = `alfie.chunk-retry.${window.location.pathname}`;
+      if (!window.sessionStorage.getItem(key)) {
+        window.sessionStorage.setItem(key, "1");
+        window.location.reload();
+      }
+    }
   }, [error]);
 
   return (
