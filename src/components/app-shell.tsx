@@ -517,11 +517,6 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
                 </>
               ) : null}
             </div>
-            <button type="button" onClick={() => setProfileOpen((v) => !v)} className="flex items-center gap-2">
-              <span className="flex size-6 items-center justify-center rounded-full bg-avatar text-[10px] font-semibold text-avatar-foreground">{activeWorkspace.userInitials}</span>
-              <span className="hidden text-sm font-medium lg:block">{activeWorkspace.userName}</span>
-              <ChevronDown className="size-3.5 text-muted-foreground" />
-            </button>
           </div>
         </header>
 
