@@ -58,22 +58,10 @@ jobs:
           cp snapshot/_shell.html snapshot/404.html
           touch snapshot/.nojekyll
           rm -f snapshot/_headers
-          # Entry filenames can repeat across builds with different
-          # contents, and the Pages CDN then serves the stale copy.
-          # Stamp the entry script and stylesheet with the commit so
-          # every deploy is a fresh URL, and force the shell to point
-          # at those exact files whatever it referenced before.
-          entry_js=$(ls snapshot/assets/index-*.js | head -1)
-          entry_css=$(ls snapshot/assets/index-*.css | head -1)
-          for f in "$entry_js" "$entry_css"; do
-            [ -n "$f" ] && [ -f "$f" ] || continue
-            base=$(basename "$f")
-            stamped=$(echo "$base" | sed -E "s/\.(js|css)$/-${GITHUB_SHA::8}.\1/")
-            mv "$f" "snapshot/assets/$stamped"
-            ext=$(echo "$base" | sed -E 's/.*\.(js|css)$/\1/')
-            sed -i -E "s|assets/index-[A-Za-z0-9_-]+\.${ext}|assets/${stamped}|g" snapshot/index.html snapshot/404.html snapshot/_shell.html
-            echo "Stamped $base -> $stamped"
-          done
+          # Chunk filenames are stamped at build time (BUILD_STAMP),
+          # so every deploy is a fresh URL. Never rename files here:
+          # chunks import each other by name, and renaming the entry
+          # broke every page that imports it.
           # The prerendered shell can reference chunk hashes from an
           # earlier manifest than the client assets beside it. Remap
           # every missing reference to the actual file with the same
@@ -96,6 +84,9 @@ jobs:
           missing=0
           for ref in $(grep -aoE 'assets/[A-Za-z0-9_.-]+\.(js|css)' snapshot/index.html | sort -u); do
             if [ ! -f "snapshot/$ref" ]; then echo "MISSING: $ref"; missing=1; fi
+          done
+          for imp in $(grep -ahoE '\./[A-Za-z0-9_.-]+\.js' snapshot/assets/*.js | sed 's|^\./||' | sort -u); do
+            if [ ! -f "snapshot/assets/$imp" ]; then echo "MISSING IMPORT: $imp"; missing=1; fi
           done
           if [ "$missing" = "1" ]; then echo "Snapshot is not self-consistent, refusing to publish."; exit 1; fi
           echo "Snapshot self-consistency check passed."
