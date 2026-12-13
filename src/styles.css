@@ -19,7 +19,7 @@
  */
 
 @theme inline {
-  --font-sans: "Geist Variable", "Inter", sans-serif;
+  --font-sans: "Geist Variable", "Inter Variable", sans-serif;
   --font-display: "Source Serif 4", Georgia, serif;
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.125rem;
@@ -266,4 +266,17 @@
 @utility scrollbar-thin {
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
+}
+
+/* Mining 2 typography: Neue Haas Grotesk Text Pro is the exact
+   reference face and is commercially licensed, so Mining 2 sets
+   Inter, the closest open grotesque, with tabular figures. If a
+   Neue Haas licence is bought, swap the first family name here. */
+.mining2-type {
+  font-family: "Neue Haas Grotesk Text Pro", "Inter Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.mining2-type h1, .mining2-type h2, .mining2-type h3 {
+  font-family: inherit;
 }

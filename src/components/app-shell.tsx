@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ArrowLeftRight, Bell, BookOpen, Bot, Boxes, Building2, Calculator, ChevronDown, ChevronLeft, ChevronRight, CircleDollarSign, ClipboardCheck, ClipboardList, Coins, CreditCard, FileBarChart, FolderOpen, HardHat, House, Landmark, Menu, MessageSquareText, Moon, Network, Receipt, Rocket, Scale, ScrollText, Settings, ShieldCheck, Sparkles, Sun, TrendingUp, User, Users, WandSparkles, X, Zap, LifeBuoy, LogOut, SlidersHorizontal, Mountain, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, Bell, BookOpen, Bot, Boxes, Building2, Calculator, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleDollarSign, ClipboardCheck, ClipboardList, Coins, CreditCard, FileBarChart, FolderOpen, HardHat, House, Landmark, Menu, MessageSquareText, Moon, Network, Receipt, Rocket, Scale, ScrollText, Settings, ShieldCheck, Sparkles, Sun, TrendingUp, User, Users, WandSparkles, X, Zap, LifeBuoy, LogOut, SlidersHorizontal, Mountain, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { notifications, type NotificationItem, type NotificationKind } from "@/lib/notifications-data";
 import { searchEntries, type SearchEntry } from "@/lib/search-data";
@@ -102,7 +102,7 @@ function StandardShell({ children, rightPanel }: { children: ReactNode; rightPan
     });
   };
 
-  return <div className="flex h-screen overflow-hidden bg-background text-foreground">
+  return <div className="mining2-type flex h-screen overflow-hidden bg-background text-foreground">
     {mobileOpen ? <div className="fixed inset-0 z-30 bg-overlay lg:hidden" onClick={() => setMobileOpen(false)} /> : null}
     <aside className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-border bg-sidebar transition-[width,transform] duration-200 ease-out lg:relative lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"} ${collapsed ? "w-[72px]" : "w-[248px]"}`}>
       <div className={`flex h-16 shrink-0 items-center ${collapsed ? "justify-center" : "justify-between px-3"}`}>
@@ -286,12 +286,14 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(true);
+  const [subNavOpen, setSubNavOpen] = useState(true);
   const [readIds, setReadIds] = useState<string[]>([]);
   const unreadCount = notifications.filter((n) => !readIds.includes(n.id)).length;
 
   useEffect(() => {
     try {
       setNavOpen(window.localStorage.getItem("alfie.mining2.nav") !== "closed");
+      setSubNavOpen(window.localStorage.getItem("alfie.mining2.subnav") !== "closed");
       const raw = window.localStorage.getItem("alfie.notifications.v1");
       if (raw) setReadIds(JSON.parse(raw) as string[]);
     } catch {
@@ -319,6 +321,13 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
     } catch {
       // see above
     }
+  };
+
+  const toggleSubNav = () => {
+    setSubNavOpen((current) => {
+      window.localStorage.setItem("alfie.mining2.subnav", current ? "closed" : "open");
+      return !current;
+    });
   };
 
   const toggleNav = () => {
@@ -540,17 +549,43 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
             </div>
           </div>
           {tabs ? (
-            <nav className="mt-3.5 flex items-center gap-5 overflow-x-auto border-b border-border" aria-label="Sub-pages">
-              {tabs.map(([label, to]) => {
-                const active = to === `/${section}` ? path === to : path.startsWith(to);
-                return (
-                  <Link key={to} to={to} className={`relative whitespace-nowrap pb-2 text-sm font-medium ${active ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
-                    {label}
-                    {active ? <span className="absolute inset-x-0 -bottom-px h-0.5 bg-foreground" /> : null}
-                  </Link>
-                );
-              })}
-            </nav>
+            subNavOpen ? (
+              <nav className="mt-3.5 flex items-center gap-5 overflow-x-auto border-b border-border" aria-label="Sub-pages">
+                {tabs.map(([label, to]) => {
+                  const active = to === `/${section}` ? path === to : path.startsWith(to);
+                  return (
+                    <Link key={to} to={to} className={`relative whitespace-nowrap pb-2 text-sm font-medium ${active ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                      {label}
+                      {active ? <span className="absolute inset-x-0 -bottom-px h-0.5 bg-foreground" /> : null}
+                    </Link>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={toggleSubNav}
+                  title="Collapse sub-navigation"
+                  aria-label="Collapse sub-navigation"
+                  aria-expanded={subNavOpen}
+                  className="ml-auto flex size-7 shrink-0 items-center justify-center rounded-md pb-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                >
+                  <ChevronUp className="size-4" />
+                </button>
+              </nav>
+            ) : (
+              <div className="mt-2 flex items-center border-b border-border pb-1.5">
+                <button
+                  type="button"
+                  onClick={toggleSubNav}
+                  title="Expand sub-navigation"
+                  aria-label="Expand sub-navigation"
+                  aria-expanded={subNavOpen}
+                  className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                >
+                  <ChevronDown className="size-4" />
+                  {tabs.find(([, to]) => (to === `/${section}` ? path === to : path.startsWith(to)))?.[0] ?? "Sub-pages"}
+                </button>
+              </div>
+            )
           ) : (
             <div className="mt-3.5 border-b border-border" />
           )}
