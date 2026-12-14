@@ -1,0 +1,1 @@
+import{F as e}from"./app-shell-Ds7deGVO-19564e03.js";var t=e(`circle`,[[`circle`,{cx:`12`,cy:`12`,r:`10`,key:`1mglay`}]]);export{t};
