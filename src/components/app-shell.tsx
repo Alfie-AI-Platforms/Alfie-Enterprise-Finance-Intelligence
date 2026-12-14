@@ -258,7 +258,7 @@ function WorkspaceShell({ children, rightPanel }: { children: ReactNode; rightPa
           <Link to="/settings" title="Settings" className="flex size-8 items-center justify-center rounded-lg text-white opacity-70 transition-colors hover:bg-white/10 hover:opacity-100">
             <Settings className="size-[18px]" strokeWidth={1.8} />
           </Link>
-          <div className="flex size-7 items-center justify-center rounded-full bg-avatar text-[10px] font-semibold text-avatar-foreground">{activeWorkspace.userInitials}</div>
+          <div className="flex size-7 items-center justify-center rounded-full bg-avatar text-[12px] font-semibold text-avatar-foreground">{activeWorkspace.userInitials}</div>
         </div>
       </aside>
 
@@ -269,8 +269,8 @@ function WorkspaceShell({ children, rightPanel }: { children: ReactNode; rightPa
           <button type="button" onClick={() => setWorkspaceOpen((v) => !v)} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-1 py-1 text-left hover:bg-secondary/60" aria-label="Switch workspace" aria-expanded={workspaceOpen}>
             <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-ink text-ink-foreground"><Building2 className="size-4" /></span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold">{activeWorkspace.companyShort}</span>
-              <span className="block text-[12px] text-muted-foreground">{activeWorkspace.label}</span>
+              <span className="block whitespace-nowrap text-[13px] font-semibold">{activeWorkspace.companyShort}</span>
+              <span className="block whitespace-nowrap text-[12px] text-muted-foreground">{activeWorkspace.label}</span>
             </span>
             <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
           </button>

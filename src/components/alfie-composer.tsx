@@ -56,7 +56,7 @@ export function AlfieComposer({ placeholder, onSend, value, onChange, pending }:
   };
   const onDrop = (e: DragEvent) => { e.preventDefault(); setDragging(false); add(e.dataTransfer.files); };
 
-  return <div onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={onDrop} className={`relative overflow-hidden rounded-[26px] border bg-card py-2 pl-4 pr-2 shadow-workspace transition-colors focus-within:border-foreground/30 ${dragging ? "border-foreground/40 bg-secondary" : "border-border"}`}>
+  return <div onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={onDrop} className={`alfie-composer relative overflow-hidden rounded-[26px] border bg-card py-2 pl-4 pr-2 shadow-workspace transition-colors focus-within:border-foreground/30 ${dragging ? "border-foreground/40 bg-secondary" : "border-border"}`}>
     {dragging ? <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-2xl text-sm font-medium text-primary">Drop files to use in this conversation</div> : null}
     {all.length ? <div className="flex flex-wrap gap-2 px-2 pb-2 pt-2">{all.map((f) => <AttachmentChip key={f.id} file={f} onRemove={files.some((x) => x.id === f.id) ? () => setFiles((c) => c.filter((x) => x.id !== f.id)) : undefined} />)}</div> : null}
     {all.length ? <p className="px-3 text-[12px] text-muted-foreground">{all.length} attachment{all.length > 1 ? "s" : ""} for this conversation only, not added to any permanent record.</p> : null}

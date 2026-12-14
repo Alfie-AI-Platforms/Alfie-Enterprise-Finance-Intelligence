@@ -251,6 +251,8 @@ function PlanningReportsPage() {
                           <Button
                             size="sm"
                             variant="ghost"
+                            aria-label={`Export ${r.name}`}
+                            title={`Export ${r.name}`}
                             onClick={() =>
                               setNote(
                                 `${r.name} exported. Exports keep the period, parameters, sources and definitions, follow the report's access rules, and are written to the audit history.`,

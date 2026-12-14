@@ -52,7 +52,7 @@ const tip = {
 };
 const axis = {
   stroke: "var(--muted-foreground)",
-  fontSize: 11,
+  fontSize: 12,
   tickLine: false,
   axisLine: false,
 } as const;
@@ -199,7 +199,7 @@ function PlanningOverview() {
                     strokeDasharray="4 4"
                     label={{
                       value: "Budget GM",
-                      fontSize: 10,
+                      fontSize: 12,
                       fill: "var(--muted-foreground)",
                       position: "insideTopLeft",
                     }}

@@ -20,7 +20,7 @@
 
 @theme inline {
   --font-sans: "Geist Variable", "Inter Variable", sans-serif;
-  --font-display: "Source Serif 4", Georgia, serif;
+  --font-display: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.125rem;
   --text-sm: 0.9375rem;
@@ -292,4 +292,10 @@
 }
 @media (max-width: 767px) {
   .alfie-dock { left: 44px; }
+}
+
+.alfie-composer textarea::placeholder {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
