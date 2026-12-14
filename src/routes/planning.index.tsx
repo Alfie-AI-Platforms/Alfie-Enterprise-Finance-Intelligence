@@ -101,32 +101,7 @@ function PlanningOverview() {
           }
         />
 
-        <section className="mt-6 rounded-2xl border border-border bg-panel p-4">
-          <div className="mb-3 flex items-center gap-2">
-            <AlfieMark />
-            <h2 className="text-sm font-semibold">Ask Alfie about your plan, budget and forecast.</h2>
-          </div>
-          <AlfieComposer
-            value={prompt}
-            onChange={setPrompt}
-            onSend={open}
-            placeholder="Ask Alfie to explain a variance, walk through a forecast review, or test a scenario..."
-          />
-          <div className="mt-3 flex flex-wrap gap-2">
-            {prompts.map((p) => (
-              <Button
-                key={p}
-                variant="secondary"
-                size="sm"
-                className="h-auto whitespace-normal py-1.5 text-left font-normal"
-                onClick={() => open(p)}
-              >
-                <Sparkle className="size-3 shrink-0 text-primary" />
-                {p}
-              </Button>
-            ))}
-          </div>
-        </section>
+        
 
         <div className="mt-6 flex items-center justify-between">
           <h2 className="text-sm font-semibold">Performance against budget, Jan to Oct 2026</h2>
@@ -328,6 +303,35 @@ function PlanningOverview() {
             </p>
           </section>
         </div>
+        <section className="mt-8 rounded-2xl border border-border bg-panel p-4">
+          <div className="mb-3 flex items-center gap-2">
+            <AlfieMark />
+            <h2 className="text-sm font-semibold">Ask Alfie about your plan, budget and forecast.</h2>
+          </div>
+        
+      <div className="sticky bottom-0 z-10 -mx-4 -mb-4 mt-4 border-t border-border bg-panel px-4 pb-4 pt-3">
+          <div className="scrollbar-none mb-2.5 flex gap-2 overflow-x-auto pb-0.5">
+            {prompts.map((p) => (
+              <Button
+                key={p}
+                variant="secondary"
+                size="sm"
+                className="h-auto shrink-0 whitespace-nowrap py-1.5 font-normal"
+                onClick={() => open(p)}
+              >
+                <Sparkle className="size-3 shrink-0 text-primary" />
+                {p}
+              </Button>
+            ))}
+          </div>
+          <AlfieComposer
+            value={prompt}
+            onChange={setPrompt}
+            onSend={open}
+            placeholder="Ask Alfie to explain a variance, walk through a forecast review, or test a scenario..."
+          />
+      </div>
+    </section>
       </div>
     </AppShell>
   );
