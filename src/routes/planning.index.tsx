@@ -304,7 +304,7 @@ function PlanningOverview() {
           </section>
         </div>
         
-    <div className="alfie-dock border-t border-border bg-background px-5 pb-3 pt-2.5 lg:px-10">
+    <div className="alfie-dock border-t border-border bg-background pb-3 pt-2.5"><div className="mx-auto w-full max-w-6xl px-5 lg:px-10">
           <div className="scrollbar-none mb-2.5 flex gap-2 overflow-x-auto pb-0.5">
             {prompts.map((p) => (
               <Button
@@ -325,7 +325,7 @@ function PlanningOverview() {
             onSend={open}
             placeholder="Ask Alfie to explain a variance, walk through a forecast review, or test a scenario..."
           />
-      </div>
+      </div></div>
       </div>
     </AppShell>
   );
