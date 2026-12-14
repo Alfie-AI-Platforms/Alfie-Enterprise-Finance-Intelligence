@@ -12,8 +12,8 @@ const tabs = [
 ] as const;
 
 export function PlanningNav() {
-  // Mining 2 shell carries sub-page tabs across the top.
-  if (activeWorkspaceId === "mining2") return null;
+  // The workspace shell carries sub-page tabs across the top.
+  return null;
   const path = useRouterState({ select: (s) => s.location.pathname });
   return (
     <nav

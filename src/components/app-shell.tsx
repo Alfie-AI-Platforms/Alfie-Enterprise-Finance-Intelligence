@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { notifications, type NotificationItem, type NotificationKind } from "@/lib/notifications-data";
 import { searchEntries, type SearchEntry } from "@/lib/search-data";
 import { WORKSPACES, activeWorkspace, setActiveWorkspace } from "@/lib/workspace";
+import { homeMetrics } from "@/lib/home-data";
 
 type NavItem = readonly [string, "/" | "/agents" | "/accounting" | "/close" | "/reconciliations" | "/costing" | "/inventory" | "/projects" | "/royalties" | "/wip" | "/contracts" | "/procurement" | "/budget-execution" | "/payables" | "/receivables" | "/planning" | "/treasury" | "/chats" | "/documents" | "/data-sources" | "/automations" | "/users" | "/permissions" | "/billing" | "/settings" | "/reports" | "/migration" | "/onboarding", LucideIcon];
 type NavGroup = { title: string; items: readonly NavItem[] };
@@ -15,7 +16,7 @@ const workItems: readonly NavItem[] = [
   ...(activeWorkspace.id === "manufacturing"
     ? ([["Costing", "/costing", Calculator], ["Inventory", "/inventory", Boxes]] as readonly NavItem[])
     : []),
-  ...(activeWorkspace.id === "mining" || activeWorkspace.id === "mining2"
+  ...(activeWorkspace.id === "mining"
     ? ([["Capital Projects", "/projects", HardHat], ["Royalties", "/royalties", Coins]] as readonly NavItem[])
     : []),
   ...(activeWorkspace.id === "construction"
@@ -46,135 +47,7 @@ const notificationIcons: Record<NotificationKind, LucideIcon> = {
 };
 
 export function AppShell({ children, rightPanel }: { children: ReactNode; rightPanel?: ReactNode }) {
-  return activeWorkspace.id === "mining2"
-    ? <MiningShell rightPanel={rightPanel}>{children}</MiningShell>
-    : <StandardShell rightPanel={rightPanel}>{children}</StandardShell>;
-}
-
-function StandardShell({ children, rightPanel }: { children: ReactNode; rightPanel?: ReactNode }) {
-  const path = useRouterState({ select: (state) => state.location.pathname });
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
-  const [workspaceOpen, setWorkspaceOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [readIds, setReadIds] = useState<string[]>([]);
-  const unreadCount = notifications.filter((n) => !readIds.includes(n.id)).length;
-
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem("alfie.notifications.v1");
-      if (raw) setReadIds(JSON.parse(raw) as string[]);
-    } catch {
-      // unread state is a convenience; ignore storage errors
-    }
-  }, []);
-
-  const persistReadIds = (ids: string[]) => {
-    setReadIds(ids);
-    try {
-      window.localStorage.setItem("alfie.notifications.v1", JSON.stringify(ids));
-    } catch {
-      // see above
-    }
-  };
-
-  const markRead = (id: string) => {
-    if (!readIds.includes(id)) persistReadIds([...readIds, id]);
-  };
-  const activeLabel = path.startsWith("/agents") ? "Agents" : path.startsWith("/accounting") ? "Accounting" : path.startsWith("/close") ? "Close" : path.startsWith("/reconciliations") ? "Reconciliations" : path.startsWith("/costing") ? "Costing" : path.startsWith("/inventory") ? "Inventory" : path.startsWith("/projects") ? "Capital Projects" : path.startsWith("/royalties") ? "Royalties" : path.startsWith("/wip") ? "WIP Schedule" : path.startsWith("/contracts") ? "Contracts" : path.startsWith("/procurement") ? "Procurement" : path.startsWith("/budget-execution") ? "Budget Execution" : path.startsWith("/payables") ? "Payables" : path.startsWith("/receivables") ? "Receivables" : path.startsWith("/planning") ? "Planning & FP&A" : path.startsWith("/treasury") ? "Treasury" : path.startsWith("/chats") ? "Chats" : path.startsWith("/documents") ? "Documents" : path.startsWith("/data-sources") ? "Data Sources" : path.startsWith("/automations") ? "Automations" : path.startsWith("/users") ? "Users & Access" : path.startsWith("/permissions") ? "Policies & Permissions" : path.startsWith("/migration") ? "Migration" : path.startsWith("/onboarding") ? "Onboarding" : path.startsWith("/profile") ? "Profile" : path.startsWith("/preferences") ? "Preferences" : path.startsWith("/help") ? "Help" : path.startsWith("/billing") ? "Billing" : path.startsWith("/settings") ? "Settings" : path.startsWith("/reports") ? "Reports" : "Home";
-
-  useEffect(() => {
-    const storedTheme = window.localStorage.getItem("alfie-theme");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const shouldUseDark = storedTheme ? storedTheme === "dark" : prefersDark;
-    document.documentElement.classList.toggle("dark", shouldUseDark);
-    setDarkMode(shouldUseDark);
-  }, []);
-
-  const toggleTheme = () => {
-    setDarkMode((current) => {
-      const next = !current;
-      document.documentElement.classList.toggle("dark", next);
-      window.localStorage.setItem("alfie-theme", next ? "dark" : "light");
-      return next;
-    });
-  };
-
-  return <div className="flex h-screen overflow-hidden bg-background text-foreground">
-    {mobileOpen ? <div className="fixed inset-0 z-30 bg-overlay lg:hidden" onClick={() => setMobileOpen(false)} /> : null}
-    <aside className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-border bg-sidebar transition-[width,transform] duration-200 ease-out lg:relative lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"} ${collapsed ? "w-[72px]" : "w-[248px]"}`}>
-      <div className={`flex h-16 shrink-0 items-center ${collapsed ? "justify-center" : "justify-between px-3"}`}>
-        <div className={`relative min-w-0 ${collapsed ? "hidden" : ""}`}>
-          <button type="button" onClick={() => setWorkspaceOpen((value) => !value)} className="flex min-w-0 items-center gap-2.5 rounded-md px-1 py-1 text-left hover:bg-secondary/60" aria-label="Switch workspace" aria-expanded={workspaceOpen}>
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-ink text-ink-foreground"><Building2 className="size-4" /></span>
-            <span className="min-w-0"><span className="block truncate text-sm font-semibold">{activeWorkspace.companyShort}</span><span className="block text-[12px] text-muted-foreground">{activeWorkspace.label}</span></span>
-            <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
-          </button>
-          {workspaceOpen ? <>
-            <button type="button" aria-hidden="true" tabIndex={-1} className="fixed inset-0 z-40 cursor-default" onClick={() => setWorkspaceOpen(false)} />
-            <div className="absolute left-0 top-full z-50 mt-1 w-64 rounded-md border border-border bg-popover p-1 shadow-workspace">
-              <p className="px-3 pb-1 pt-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Switch workspace</p>
-              {WORKSPACES.map((workspace) => <button key={workspace.id} type="button" onClick={() => { setWorkspaceOpen(false); if (workspace.id !== activeWorkspace.id) setActiveWorkspace(workspace.id); }} className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-left hover:bg-secondary/60 ${workspace.id === activeWorkspace.id ? "bg-secondary" : ""}`}>
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-ink text-ink-foreground"><Building2 className="size-4" /></span>
-                <span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold">{workspace.companyShort}</span><span className="block text-[12px] text-muted-foreground">{workspace.industry}</span></span>
-                {workspace.id === activeWorkspace.id ? <span className="size-2 shrink-0 rounded-full bg-notification" /> : null}
-              </button>)}
-              <p className="px-3 pb-2 pt-1.5 text-[12px] leading-4 text-muted-foreground">Demo switcher. A client workspace is set at onboarding.</p>
-            </div>
-          </> : null}
-        </div>
-        <Button variant="ghost" size="icon" onClick={() => setCollapsed((value) => !value)} className="hidden lg:inline-flex" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>{collapsed ? <ChevronRight className="size-4" /> : <ChevronLeft className="size-4" />}</Button>
-        <Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)} className="lg:hidden" aria-label="Close navigation"><X className="size-4" /></Button>
-      </div>
-      <nav className="scrollbar-none flex-1 space-y-4 overflow-y-auto p-3">
-        {groups.map((group) => <div key={group.title || "primary"} className="space-y-1">
-          {group.title && !collapsed ? <p className="px-3 pb-1 pt-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{group.title}</p> : null}
-          {group.items.map(([label, to, Icon]) => <Button key={label} asChild variant="ghost" title={collapsed ? label : undefined} className={`w-full ${collapsed ? "px-0" : "justify-start px-3"} ${activeLabel === label ? "bg-secondary text-foreground" : ""}`}><Link to={to} onClick={() => setMobileOpen(false)}><Icon className="size-4" strokeWidth={1.7} />{!collapsed ? <span className="truncate">{label}</span> : null}</Link></Button>)}
-        </div>)}
-      </nav>
-      <div className="relative p-3">
-        <div className={`alfie-surface mb-2 rounded-md text-white ${collapsed ? "flex size-10 items-center justify-center p-0" : "p-3"}`} title="Alfie Pro">
-          <div className="flex items-center gap-2 text-xs font-semibold"><WandSparkles className="size-4 text-brand-cyan" />{!collapsed ? "Alfie Pro" : null}</div>{!collapsed ? <p className="mt-1 text-[12px] text-white/70">Your AI copilot for finance</p> : null}
-        </div>
-        {profileOpen ? <div className={`absolute bottom-[66px] z-50 w-52 rounded-md border border-border bg-popover p-1 shadow-workspace ${collapsed ? "left-14" : "left-3"}`}>{profileItems.map(([label, Icon, to]) => to ? <Button key={label} asChild variant="ghost" className="w-full justify-start px-3 text-xs"><Link to={to} onClick={() => setProfileOpen(false)}><Icon className="size-4" />{label}</Link></Button> : <Button key={label} variant="ghost" className="w-full justify-start px-3 text-xs" onClick={() => setProfileOpen(false)}><Icon className="size-4" />{label}</Button>)}</div> : null}
-        <Button variant="ghost" onClick={() => setProfileOpen((value) => !value)} className={`h-auto w-full ${collapsed ? "px-0" : "justify-start px-2 py-2"}`} aria-label="Open user menu">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-avatar text-xs font-semibold text-avatar-foreground">{activeWorkspace.userInitials}</div>
-          {!collapsed ? <><span className="min-w-0 flex-1 text-left"><span className="block text-xs font-semibold text-foreground">{activeWorkspace.userName}</span><span className="block text-[12px] font-normal text-muted-foreground">{activeWorkspace.userRole}</span></span><ChevronDown className="size-3.5" /></> : null}
-        </Button>
-      </div>
-    </aside>
-    <div className="flex min-w-0 flex-1 flex-col">
-      <header className="flex h-16 shrink-0 items-center gap-3 bg-background px-4 lg:px-6">
-        <Button variant="ghost" size="icon" onClick={() => setMobileOpen(true)} className="lg:hidden" aria-label="Open navigation"><Menu className="size-5" /></Button>
-        <div className="relative mx-auto w-full max-w-2xl"><SearchField /></div>
-        <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"} title={darkMode ? "Light mode" : "Dark mode"}>{darkMode ? <Sun className="size-4" /> : <Moon className="size-4" />}</Button>
-        <div className="relative">
-          <Button variant="ghost" size="icon" aria-label="Notifications" className="relative" onClick={() => setNotificationsOpen((value) => !value)}>
-            <Bell className="size-4" />
-            {unreadCount > 0 ? <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-notification px-1 text-[12px] font-semibold text-white">{unreadCount}</span> : null}
-          </Button>
-          {notificationsOpen ? <>
-            <button type="button" aria-hidden="true" tabIndex={-1} className="fixed inset-0 z-40 cursor-default" onClick={() => setNotificationsOpen(false)} />
-            <div className="absolute right-0 top-12 z-50 w-[380px] max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-popover p-2 shadow-workspace">
-              <div className="flex items-center justify-between px-2 py-1.5">
-                <p className="text-sm font-semibold">Notifications</p>
-                <button type="button" className="text-[13px] font-medium text-primary hover:underline disabled:text-muted-foreground" disabled={unreadCount === 0} onClick={() => persistReadIds(notifications.map((n) => n.id))}>Mark all read</button>
-              </div>
-              <ul className="max-h-[55vh] divide-y divide-border/60 overflow-y-auto">
-                {notifications.map((n) => <li key={n.id}><NotificationRow item={n} unread={!readIds.includes(n.id)} onSelect={() => { markRead(n.id); setNotificationsOpen(false); }} /></li>)}
-              </ul>
-              <div className="border-t border-border px-2 py-2">
-                <Link to="/preferences" className="text-[13px] font-medium text-primary hover:underline" onClick={() => setNotificationsOpen(false)}>Notification preferences</Link>
-              </div>
-            </div>
-          </> : null}
-        </div>
-      </header>
-      <div className="flex min-h-0 flex-1"><main className="scrollbar-thin flex-1 overflow-y-auto">{children}</main>{rightPanel}</div>
-    </div>
-  </div>;
+  return <WorkspaceShell rightPanel={rightPanel}>{children}</WorkspaceShell>;
 }
 
 function NotificationRow({ item, unread, onSelect }: { item: NotificationItem; unread: boolean; onSelect: () => void }) {
@@ -243,7 +116,7 @@ function SearchField() {
   </>;
 }
 
-/* Mining 2 shell: the collection-page layout applied to the
+/* Workspace shell: the collection-page layout applied to the
    mining workflow, layout only. Mining keeps the standard shell
    so both builds can be compared in the workspace dropdown. Slim icon rail, labelled side nav
    from Home to Settings, top search bar in the same position with
@@ -253,14 +126,25 @@ function SearchField() {
    every module, flow and dataset renders inside this shell.
    Semantic tokens throughout, so day and night both work. */
 
-const miningStats: readonly (readonly [string, string])[] = [
-  ["Cash Position", "$58.6M"],
-  ["November Close", "12 of 71"],
-  ["Top Approval", "$386.2K"],
-  ["AP Due This Week", "$3.46M"],
-  ["AR Over 60 Days", "$196K"],
-  ["Open Items", "74"],
-];
+const shellConfig: Record<string, { erp: string; chips: readonly string[]; footerSites: string; footerExtra?: string }> = {
+  enterprise: { erp: "NetSuite", chips: ["NetSuite", "Enterprise Finance", "Nov 2026"], footerSites: "Meridian Group entities" },
+  manufacturing: { erp: "Epicor Kinetic", chips: ["Epicor Kinetic", "3 Plants", "Nov 2026"], footerSites: "Guelph · Drummondville · Fort Wayne" },
+  mining: { erp: "SAP S/4HANA", chips: ["SAP S/4HANA", "3 Sites", "Nov 2026", "Copperline JV 40%"], footerSites: "Keno Ridge · Sagebrush · Copperline JV", footerExtra: "Gold $3,115.73" },
+  construction: { erp: "Sage 300 CRE", chips: ["Sage 300 CRE", "Procore", "Nov 2026"], footerSites: "Ontario · Atlantic · Denver" },
+  municipal: { erp: "City ERP", chips: ["City ERP", "PSAB", "Nov 2026"], footerSites: "General Fund · Water and Wastewater · Capital Projects" },
+};
+const shell = shellConfig[activeWorkspace.id] ?? shellConfig['enterprise']!;
+const headerStats: readonly (readonly [string, string])[] =
+  activeWorkspace.id === "mining"
+    ? [
+        ["Cash Position", "$58.6M"],
+        ["November Close", "12 of 71"],
+        ["Top Approval", "$386.2K"],
+        ["AP Due This Week", "$3.46M"],
+        ["AR Over 60 Days", "$196K"],
+        ["Open Items", "74"],
+      ]
+    : homeMetrics.map((m) => [m[0] ?? '', m[1] ?? ''] as const);
 
 const subTabs: Record<string, readonly (readonly [string, string])[]> = {
   planning: [
@@ -279,7 +163,7 @@ const subTabs: Record<string, readonly (readonly [string, string])[]> = {
   receivables: [["Customers", "/receivables"]],
 };
 
-function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel?: ReactNode }) {
+function WorkspaceShell({ children, rightPanel }: { children: ReactNode; rightPanel?: ReactNode }) {
   const path = useRouterState({ select: (state) => state.location.pathname });
   const [darkMode, setDarkMode] = useState(true);
   const [workspaceOpen, setWorkspaceOpen] = useState(false);
@@ -291,7 +175,7 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
 
   useEffect(() => {
     try {
-      setNavOpen(window.localStorage.getItem("alfie.mining2.nav") !== "closed");
+      setNavOpen(window.localStorage.getItem("alfie.workspace.nav") !== "closed");
       const raw = window.localStorage.getItem("alfie.notifications.v1");
       if (raw) setReadIds(JSON.parse(raw) as string[]);
     } catch {
@@ -323,7 +207,7 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
 
   const toggleNav = () => {
     setNavOpen((current) => {
-      window.localStorage.setItem("alfie.mining2.nav", current ? "closed" : "open");
+      window.localStorage.setItem("alfie.workspace.nav", current ? "closed" : "open");
       return !current;
     });
   };
@@ -337,7 +221,7 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
   const activeGroup = groups.find((g) => g.items.some(([, to]) => isActive(to)))?.title ?? "";
 
   return (
-    <div className="mining2-type flex h-screen overflow-hidden bg-background text-foreground">
+    <div className="workspace-type flex h-screen overflow-hidden bg-background text-foreground">
       {/* Slim icon rail: always black, icons white, day and night */}
       <aside className="flex w-11 shrink-0 flex-col items-center bg-black py-2.5 text-white">
         <Link to="/" className="alfie-gradient flex size-7 items-center justify-center rounded-full text-white" title="Alfie Home">
@@ -421,7 +305,7 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
             </>
           ) : null}
         </div>
-        <nav className="scrollbar-none flex-1 space-y-4 overflow-y-auto p-3" aria-label="Mining modules">
+        <nav className="scrollbar-none flex-1 space-y-4 overflow-y-auto p-3" aria-label="Workspace modules">
           {groups.map((group) => (
             <div key={group.title || "primary"} className="space-y-0.5">
               {group.title ? <p className="px-3 pb-1 pt-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{group.title}</p> : null}
@@ -476,7 +360,7 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
             <SearchField />
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <span className="mr-2 hidden text-sm font-medium lg:block">$58.6M</span>
+            <span className="mr-2 hidden text-sm font-medium lg:block">{homeMetrics[0]?.[1]}</span>
             <button
               type="button"
               onClick={toggleTheme}
@@ -532,16 +416,19 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
               </div>
               {path === "/" ? (
               <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">
-                <span className="rounded bg-secondary px-1.5 py-0.5">SAP S/4HANA</span>
-                <span>3 Sites</span>
-                <span>Nov 2026</span>
-                <span className="rounded bg-secondary px-1.5 py-0.5">Copperline JV 40%</span>
+                {shell.chips.map((chip, i) =>
+                  i === 0 || i === shell.chips.length - 1 && shell.chips.length > 3 ? (
+                    <span key={chip} className="rounded bg-secondary px-1.5 py-0.5">{chip}</span>
+                  ) : (
+                    <span key={chip}>{chip}</span>
+                  ),
+                )}
               </p>
               ) : null}
             </div>
             {path === "/" ? (
             <div className="ml-auto hidden items-start gap-7 xl:flex">
-              {miningStats.map(([label, value]) => (
+              {headerStats.map(([label, value]) => (
                 <div key={label} className="text-right">
                   <p className="text-[12px] font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
                   <p className="mt-1 text-sm font-semibold">{value}</p>
@@ -577,10 +464,10 @@ function MiningShell({ children, rightPanel }: { children: ReactNode; rightPanel
           <span className="flex items-center gap-1.5">
             <span className="size-1.5 rounded-full bg-emerald-500" /> Live
           </span>
-          <span>Syncing SAP S/4HANA</span>
-          <span className="hidden sm:block">Keno Ridge · Sagebrush · Copperline JV</span>
+          <span>Syncing {shell.erp}</span>
+          <span className="hidden sm:block">{shell.footerSites}</span>
           <span className="ml-auto flex items-center gap-4">
-            <span>Gold $3,115.73</span>
+            {shell.footerExtra ? <span>{shell.footerExtra}</span> : null}
             <span className="hidden md:block">Sample data</span>
             <span>CAD</span>
           </span>

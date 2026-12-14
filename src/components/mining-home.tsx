@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
-/* Mining 2 home, work first: filter column and compact work
+/* Mining home, work first: filter column and compact work
    cards open the page, Alfie on demand through the top search
    and the Ask Alfie action. No image tiles. Layout from the
    reference, content all Aurora Ridge work. Semantic tokens,
@@ -69,7 +69,7 @@ export function MiningHome() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   useEffect(() => {
     try {
-      setActionsOpen(window.localStorage.getItem("alfie.mining2.actions") === "open");
+      setActionsOpen(window.localStorage.getItem("alfie.workspace.actions") === "open");
     } catch {
       setActionsOpen(false);
     }
@@ -77,7 +77,7 @@ export function MiningHome() {
   const toggleFilters = () => setFiltersOpen((current) => !current);
   const toggleActions = () => {
     setActionsOpen((current) => {
-      window.localStorage.setItem("alfie.mining2.actions", current ? "closed" : "open");
+      window.localStorage.setItem("alfie.workspace.actions", current ? "closed" : "open");
       return !current;
     });
   };

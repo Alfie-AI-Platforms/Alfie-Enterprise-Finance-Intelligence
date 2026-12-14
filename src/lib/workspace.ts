@@ -7,7 +7,7 @@
 // module data re-resolves. In the real product a client only ever has one
 // workspace, configured at onboarding; the switcher is a demo tool.
 
-export type WorkspaceId = "enterprise" | "manufacturing" | "mining" | "mining2" | "construction" | "municipal";
+export type WorkspaceId = "enterprise" | "manufacturing" | "mining" | "construction" | "municipal";
 
 export interface WorkspaceInfo {
   id: WorkspaceId;
@@ -56,20 +56,6 @@ export const WORKSPACES: readonly WorkspaceInfo[] = [
     userRole: "VP Finance",
   },
   {
-    // Layout comparison build: same Aurora Ridge data as Mining,
-    // new collection-page layout. Exists so both builds can be
-    // compared side by side in the workspace dropdown.
-    id: "mining2",
-    company: "Aurora Ridge Resources Inc.",
-    companyShort: "Aurora Ridge",
-    label: "Mining 2 workspace",
-    industry: "Mining 2",
-    userName: "Claire Dubois",
-    userFirstName: "Claire",
-    userInitials: "CD",
-    userRole: "VP Finance",
-  },
-  {
     id: "construction",
     company: "Ridgeline Construction Group Inc.",
     companyShort: "Ridgeline Group",
@@ -99,7 +85,8 @@ export function getActiveWorkspaceId(): WorkspaceId {
   if (typeof window === "undefined") return "enterprise";
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw === "manufacturing" || raw === "mining" || raw === "mining2" || raw === "construction" || raw === "municipal" || raw === "enterprise") return raw;
+    if (raw === "mining2") return "mining";
+    if (raw === "manufacturing" || raw === "mining" || raw === "construction" || raw === "municipal" || raw === "enterprise") return raw;
   } catch {
     // storage is a convenience; fall through to the default workspace
   }
@@ -108,9 +95,7 @@ export function getActiveWorkspaceId(): WorkspaceId {
 
 export const activeWorkspaceId: WorkspaceId = getActiveWorkspaceId();
 
-/* Dataset selection: Mining 2 reads the Mining dataset. */
-export const dataWorkspaceId: Exclude<WorkspaceId, "mining2"> =
-  activeWorkspaceId === "mining2" ? "mining" : activeWorkspaceId;
+export const dataWorkspaceId: WorkspaceId = activeWorkspaceId;
 
 export const activeWorkspace: WorkspaceInfo =
   WORKSPACES.find((w) => w.id === activeWorkspaceId) ?? WORKSPACES[0]!;

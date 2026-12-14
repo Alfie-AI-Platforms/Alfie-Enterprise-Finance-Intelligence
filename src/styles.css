@@ -268,15 +268,15 @@
   scrollbar-color: var(--border) transparent;
 }
 
-/* Mining 2 typography: Neue Haas Grotesk Text Pro is the exact
-   reference face and is commercially licensed, so Mining 2 sets
+/* Workspace typography: Neue Haas Grotesk Text Pro is the exact
+   reference face and is commercially licensed, so the workspace sets
    Inter, the closest open grotesque, with tabular figures. If a
    Neue Haas licence is bought, swap the first family name here. */
-.mining2-type {
+.workspace-type {
   font-family: "Neue Haas Grotesk Text Pro", "Inter Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
-.mining2-type h1, .mining2-type h2, .mining2-type h3 {
+.workspace-type h1, .workspace-type h2, .workspace-type h3 {
   font-family: inherit;
 }
