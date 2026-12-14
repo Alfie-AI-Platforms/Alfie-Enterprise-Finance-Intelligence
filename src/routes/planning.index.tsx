@@ -308,8 +308,8 @@ function PlanningOverview() {
             <AlfieMark />
             <h2 className="text-sm font-semibold">Ask Alfie about your plan, budget and forecast.</h2>
           </div>
-        
-      <div className="sticky bottom-0 z-10 -mx-4 -mb-4 mt-4 border-t border-border bg-panel px-4 pb-4 pt-3">
+    </section>
+    <div className="sticky bottom-0 z-20 -mx-5 mt-6 border-t border-border bg-background px-5 pb-4 pt-3 lg:-mx-10 lg:px-10">
           <div className="scrollbar-none mb-2.5 flex gap-2 overflow-x-auto pb-0.5">
             {prompts.map((p) => (
               <Button
@@ -331,7 +331,6 @@ function PlanningOverview() {
             placeholder="Ask Alfie to explain a variance, walk through a forecast review, or test a scenario..."
           />
       </div>
-    </section>
       </div>
     </AppShell>
   );
