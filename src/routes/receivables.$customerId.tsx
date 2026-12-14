@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, Bot, Download, MoreHorizontal, Paperclip, Share2, ShieldAlert, Sparkle, Upload } from "lucide-react";
+import { ArrowLeft, Bot, ChevronDown, ChevronUp, Download, MoreHorizontal, Paperclip, Share2, ShieldAlert, Sparkle, Upload } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
-import { AlfieChip, AlfieMark, AlfiePanelHeader, ReviewBar } from "@/components/alfie-ui";
+import { AlfieChip, AlfieMark, AlfiePanelHeader, PromptChipRow, ReviewBar } from "@/components/alfie-ui";
 import { DocumentSheet, type DocSection } from "@/components/document-view";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -36,6 +36,7 @@ function CustomerWorkspace() {
   const [hold, setHold] = useState(cust.status === "On Hold");
   const [messages, setMessages] = useState<Msg[]>([{ id: "m0", role: "alfie", reply: { intro: "I've loaded this customer account with its open invoices, aging, and payment history. I can summarize the account, explain what is overdue, draft collection outreach, and recommend credit actions." } }]);
   const [input, setInput] = useState("");
+  const [dockOpen, setDockOpen] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [pending, setPending] = useState<Attachment[]>([]);
   const [docs, setDocs] = useState(seedDocs);
@@ -53,6 +54,7 @@ function CustomerWorkspace() {
   const say = (reply: Reply, actions?: string[]) => setMessages((m) => [...m, { id: crypto.randomUUID(), role: "alfie", reply, ...(actions ? { actions } : {}) }]);
 
   const send = (text: string, files: Attachment[] = []) => {
+    setDockOpen(true);
     const q = text || (files.length ? "Analyze these attachments." : "");
     if (!q) return;
     setInput(""); setPending([]);
@@ -100,9 +102,9 @@ function CustomerWorkspace() {
   const download = (d: Doc) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([`${d.label}\n\n${d.summary}`], { type: "text/plain" })); a.download = `${d.name}.txt`; a.click(); };
   const toAttachment = (d: Doc): Attachment => ({ id: d.id, name: d.name, size: 120000, type: "", isImage: false });
 
-  const panel = <aside className="scrollbar-thin hidden w-[360px] shrink-0 flex-col border-l border-border bg-panel xl:flex">
-    <div className="border-b border-border p-4"><AlfiePanelHeader context={`Customer ${cust.id} · ${cust.segment}`} /></div>
-    <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
+  const panel = <aside className="alfie-file-panel flex flex-col border-t border-border bg-panel xl:w-[360px] xl:shrink-0 xl:border-l xl:border-t-0">
+    <div className={`${dockOpen ? "block" : "hidden"} border-b border-border p-4 xl:block`}><AlfiePanelHeader context={`Customer ${cust.id} · ${cust.segment}`} /></div>
+    <div className={`${dockOpen ? "block" : "hidden"} scrollbar-thin max-h-[45dvh] min-h-0 flex-1 space-y-5 overflow-y-auto p-4 xl:block xl:max-h-none`}>
       {messages.map((m) => m.role === "user" ? <div key={m.id} className="flex flex-col items-end gap-2">
           {m.files?.length ? <><div className="flex flex-wrap justify-end gap-2">{m.files.map((f) => <AttachmentChip key={f.id} file={f} />)}</div><div className="flex items-center gap-2 text-[12px] text-muted-foreground"><Paperclip className="size-3" />{m.files.length} attachment{m.files.length > 1 ? "s" : ""} ready for analysis · Use in this conversation{m.attached ? <span className="text-positive">· Attached to record</span> : <Button size="sm" variant="ghost" className="h-6 px-2 text-[12px]" onClick={() => setConfirm(m)}><Upload className="size-3" />Attach to Record</Button>}</div></> : null}
           <div className="max-w-[80%] rounded-2xl bg-ink px-4 py-2.5 text-sm text-ink-foreground">{m.text}</div>
@@ -114,7 +116,8 @@ function CustomerWorkspace() {
         {thinking ? <div className="flex items-center gap-3 text-xs text-muted-foreground"><AlfieMark /><span className="animate-pulse">Reviewing aging and payment history…</span></div> : null}
         <div ref={endRef} />
     </div>
-    <div className="border-t border-border p-4"><AlfieComposer value={input} onChange={setInput} onSend={send} pending={pending} placeholder="Ask Alfie about this customer…" /><p className="mt-2 text-[12px] leading-4 text-muted-foreground">Alfie drafts collection outreach and recommends credit actions. Sending, credit holds, and write-offs require authorized human approval.</p></div>
+    <div className="mx-auto flex w-full max-w-3xl items-center gap-2 px-5 pt-2.5 lg:px-8 xl:hidden"><PromptChipRow prompts={prompts} onPick={send} className="min-w-0 flex-1" /><Button size="sm" variant="ghost" className="shrink-0 px-2" onClick={() => setDockOpen((o) => !o)} aria-expanded={dockOpen} aria-label={dockOpen ? "Hide conversation" : "Show conversation"}>{dockOpen ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}<span className="hidden sm:inline">Conversation</span></Button></div>
+    <div className="mx-auto w-full max-w-3xl px-5 pb-3 pt-2.5 lg:px-8 xl:max-w-none xl:border-t xl:border-border xl:p-4"><AlfieComposer value={input} onChange={setInput} onSend={send} pending={pending} placeholder="Ask Alfie about this customer…" /><p className="mt-2 hidden text-[12px] leading-4 text-muted-foreground xl:block">Alfie drafts collection outreach and recommends credit actions. Sending, credit holds, and write-offs require authorized human approval.</p></div>
   </aside>;
 
   return <AppShell rightPanel={panel}><div className="flex h-full flex-col">
@@ -159,6 +162,7 @@ function CustomerWorkspace() {
         : <div className="grid gap-2 sm:grid-cols-2">{docs.map((d) => <button key={d.id} onClick={() => setPreview(d)} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3 text-left hover:bg-secondary"><FileGlyph name={d.name} className="size-5 text-muted-foreground" /><div className="min-w-0"><p className="text-xs font-medium">{d.label}</p><p className="truncate text-[12px] text-muted-foreground">{fileExt(d.name)} · {d.name} · {d.date}</p></div></button>)}</div>}</div>
     </div></div>}
 
+    <div aria-hidden="true" className="h-40 shrink-0 xl:hidden" />
     <Dialog open={!!preview} onOpenChange={(o) => !o && setPreview(null)}><DialogContent className="max-w-2xl">{preview ? <><DialogHeader><DialogTitle>{preview.label}</DialogTitle><DialogDescription>{fileExt(preview.name)} · {preview.name} · {preview.date}</DialogDescription></DialogHeader>
       <DocumentSheet summary={preview.summary} sections={docSections[preview.id] ?? []} />
       <DialogFooter className="flex-wrap gap-2 sm:justify-start"><Button size="sm" variant="secondary" onClick={() => download(preview)}><Download className="size-3.5" />Download</Button><Button size="sm" variant="secondary" onClick={() => { setPreview(null); send("Summarize this account."); }}><Sparkle className="size-3.5" />Analyze with Alfie</Button><Button size="sm" variant="secondary" onClick={() => { const d = preview; setPending((p) => (p.some((x) => x.id === d.id) ? p : [...p, toAttachment(d)])); setPreview(null); }}><Paperclip className="size-3.5" />Attach to Conversation</Button></DialogFooter></> : null}</DialogContent></Dialog>

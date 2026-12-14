@@ -1,8 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowDownRight, ArrowUp, ArrowUpRight, Plus, Search, Sparkle, X } from "lucide-react";
+import { ArrowDown, ArrowDownRight, ArrowUp, ArrowUpRight, Plus, Search, X } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
-import { AlfieMark } from "@/components/alfie-ui";
+import { AlfieMark, PromptChipRow } from "@/components/alfie-ui";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlfieComposer, AttachmentChip, type Attachment } from "@/components/alfie-composer";
@@ -112,7 +112,7 @@ function ReceivablesPage() {
       </div>)}
     </section> : null}
     <div className="alfie-dock border-t border-border bg-background pb-3 pt-2.5"><div className="mx-auto w-full max-w-7xl px-5 lg:px-10">
-      <div className="scrollbar-none mb-2.5 flex gap-2 overflow-x-auto pb-0.5">{examples.map((ex) => <Button key={ex} variant="secondary" size="sm" className="h-auto shrink-0 whitespace-nowrap py-1.5 font-normal" onClick={() => ask(ex)}><Sparkle className="size-3 shrink-0 text-primary" />{ex}</Button>)}</div>
+      <PromptChipRow prompts={examples} onPick={ask} className="mb-2.5" />
       <AlfieComposer value={prompt} onChange={setPrompt} onSend={ask} placeholder="Ask Alfie about receivables…" />
       </div></div>
   </div></AppShell>;

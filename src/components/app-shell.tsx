@@ -85,6 +85,8 @@ function SearchResultRow({ entry, onSelect }: { entry: SearchEntry; onSelect: ()
 
 function SearchField() {
   const [query, setQuery] = useState("");
+  const [smallScreen, setSmallScreen] = useState(false);
+  useEffect(() => { const mq = window.matchMedia("(max-width: 640px)"); const update = () => setSmallScreen(mq.matches); update(); mq.addEventListener("change", update); return () => mq.removeEventListener("change", update); }, []);
   const [open, setOpen] = useState(false);
   const results = useMemo(() => searchEntries(query), [query]);
   const close = () => { setOpen(false); setQuery(""); };
@@ -97,7 +99,7 @@ function SearchField() {
       onFocus={() => setOpen(true)}
       onKeyDown={(e) => { if (e.key === "Escape") close(); }}
       className="h-10 w-full rounded-md border border-border bg-secondary/50 pl-10 pr-4 text-sm outline-none placeholder:text-muted-foreground focus:border-brand-teal focus:ring-2 focus:ring-brand-cyan/25"
-      placeholder="Search entries, bills, customers, or ask Alfie…"
+      placeholder={smallScreen ? "Ask Alfie…" : "Search entries, bills, customers, or ask Alfie…"}
       aria-label="Global search"
     />
     {showPanel ? <>
@@ -355,11 +357,11 @@ function WorkspaceShell({ children, rightPanel }: { children: ReactNode; rightPa
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar: search left in the same position, day/night top right */}
-        <header className="flex h-11 shrink-0 items-center gap-4 border-b border-border px-3">
-          <div className="relative w-[36%] min-w-[220px]">
+        <header className="flex h-11 shrink-0 items-center gap-3 border-b border-border px-3 sm:gap-4">
+          <div className="relative min-w-0 flex-1 sm:w-[36%] sm:min-w-[220px] sm:flex-none">
             <SearchField />
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <span className="mr-2 hidden text-sm font-medium lg:block">{homeMetrics[0]?.[1]}</span>
             <button
               type="button"
@@ -407,7 +409,7 @@ function WorkspaceShell({ children, rightPanel }: { children: ReactNode; rightPa
         {/* Workspace header with mining stats */}
         <section className="shrink-0 px-4 pt-3.5">
           <div className="flex flex-wrap items-start gap-6">
-            <div className="min-w-[300px]">
+            <div className="min-w-0 sm:min-w-[300px]">
               <div className="flex items-center gap-2.5">
                 <span className="flex size-9 items-center justify-center rounded-lg bg-ink text-ink-foreground">
                   <Mountain className="size-5" />

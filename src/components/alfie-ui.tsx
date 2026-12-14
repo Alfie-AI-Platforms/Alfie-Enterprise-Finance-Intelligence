@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Sparkles } from "lucide-react";
+import { Sparkle, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 /*
  * Shared building blocks for the Alfie workbench pattern.
@@ -32,7 +33,7 @@ export function AlfieChip({ label = "Alfie" }: { label?: string }) {
 export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?: string; title: string; description?: string; actions?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <div>
+      <div className="min-w-0">
         {eyebrow ? <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{eyebrow}</p> : null}
         <h1 className={`${eyebrow ? "mt-1 " : ""}text-2xl font-semibold tracking-tight`}>{title}</h1>
         {description ? <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p> : null}
@@ -85,7 +86,27 @@ export function ReviewBar({ status, title, detail, children }: { status: string;
         </div>
         {detail ? <p className="mt-1 text-xs leading-5 text-muted-foreground">{detail}</p> : null}
       </div>
-      {children ? <div className="flex items-center gap-2">{children}</div> : null}
+      {children ? <div className="flex flex-wrap items-center gap-2">{children}</div> : null}
+    </div>
+  );
+}
+
+/*
+ * Prompt chips above the capsule composer. One slim row that scrolls
+ * sideways; each chip is capped so the next one peeks into view and the
+ * row fades at the right edge (see .chip-row in styles.css), which is
+ * the affordance that more prompts are there. Chips never wrap, so the
+ * dock stays slim at rest on small screens.
+ */
+export function PromptChipRow({ prompts, onPick, className = "" }: { prompts: readonly string[]; onPick: (prompt: string) => void; className?: string }) {
+  return (
+    <div className={`chip-row scrollbar-none flex gap-2 overflow-x-auto pb-0.5 ${className}`}>
+      {prompts.map((p) => (
+        <Button key={p} variant="secondary" size="sm" className="h-auto max-w-[min(72vw,340px)] shrink-0 py-1.5 font-normal" onClick={() => onPick(p)} title={p}>
+          <Sparkle className="size-3 shrink-0 text-primary" />
+          <span className="truncate">{p}</span>
+        </Button>
+      ))}
     </div>
   );
 }

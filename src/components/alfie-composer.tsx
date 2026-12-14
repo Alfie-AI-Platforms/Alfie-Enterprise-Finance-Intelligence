@@ -24,6 +24,8 @@ export function AttachmentChip({ file, onRemove }: { file: Attachment; onRemove?
 
 export function AlfieComposer({ placeholder, onSend, value, onChange, pending }: { placeholder: string; onSend: (text: string, files: Attachment[]) => void; value: string; onChange: (value: string) => void; pending?: Attachment[] }) {
   const [files, setFiles] = useState<Attachment[]>([]);
+  const [smallScreen, setSmallScreen] = useState(false);
+  useEffect(() => { const mq = window.matchMedia("(max-width: 640px)"); const update = () => setSmallScreen(mq.matches); update(); mq.addEventListener("change", update); return () => mq.removeEventListener("change", update); }, []);
   const [dragging, setDragging] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const imageRef = useRef<HTMLInputElement>(null);
@@ -61,7 +63,7 @@ export function AlfieComposer({ placeholder, onSend, value, onChange, pending }:
     {all.length ? <div className="flex flex-wrap gap-2 px-2 pb-2 pt-2">{all.map((f) => <AttachmentChip key={f.id} file={f} onRemove={files.some((x) => x.id === f.id) ? () => setFiles((c) => c.filter((x) => x.id !== f.id)) : undefined} />)}</div> : null}
     {all.length ? <p className="px-3 text-[12px] text-muted-foreground">{all.length} attachment{all.length > 1 ? "s" : ""} for this conversation only, not added to any permanent record.</p> : null}
     <div className="flex items-end gap-1">
-    <textarea ref={textRef} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }} rows={1} placeholder={placeholder} className="min-w-0 flex-1 resize-none bg-transparent py-1.5 pr-2 text-sm leading-6 outline-none placeholder:text-muted-foreground" />
+    <textarea ref={textRef} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }} rows={1} placeholder={smallScreen ? "Ask Alfie…" : placeholder} className="min-w-0 flex-1 resize-none bg-transparent py-1.5 pr-2 text-sm leading-6 outline-none placeholder:text-muted-foreground" />
       <input ref={fileRef} type="file" multiple accept={ACCEPT} className="hidden" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
       <input ref={imageRef} type="file" multiple accept={IMAGE_ACCEPT} className="hidden" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
       <Button type="button" variant="ghost" size="icon" className="size-8 shrink-0 rounded-full" onClick={() => fileRef.current?.click()} aria-label="Add attachment" title="Add attachment (PDF, DOCX, XLSX, CSV, TXT)"><Paperclip className="size-4" /></Button>

@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, Bot, Check, ChevronDown, Circle, Download, Lock, MoreHorizontal, Paperclip, Share2, ShieldAlert, Sparkle, Upload } from "lucide-react";
+import { ArrowLeft, Bot, Check, ChevronDown, ChevronUp, Circle, Download, Lock, MoreHorizontal, Paperclip, Share2, ShieldAlert, Sparkle, Upload } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
-import { AlfieChip, AlfieMark, AlfiePanelHeader, ReviewBar } from "@/components/alfie-ui";
+import { AlfieChip, AlfieMark, AlfiePanelHeader, PromptChipRow, ReviewBar } from "@/components/alfie-ui";
 import { DocumentSheet } from "@/components/document-view";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -35,6 +35,7 @@ function EntryWorkspace() {
   const [tab, setTab] = useState<"file" | "activity">("file");
   const [messages, setMessages] = useState<Msg[]>([{ id: "m0", role: "alfie", reply: { intro: "I've reviewed the available information for this entry. I can explain the analysis, walk through the lines, check the entry against approval policy, and prepare summaries for review." } }]);
   const [input, setInput] = useState("");
+  const [dockOpen, setDockOpen] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [pending, setPending] = useState<Attachment[]>([]);
   const [evidence, setEvidence] = useState<EntryEvidence[]>(entry.evidence);
@@ -61,6 +62,7 @@ function EntryWorkspace() {
   };
 
   const send = (text: string, files: Attachment[] = []) => {
+    setDockOpen(true);
     const q = text || (files.length ? "Analyze these attachments." : "");
     if (!q) return;
     setInput(""); setPending([]);
@@ -106,9 +108,9 @@ function EntryWorkspace() {
   };
   const attachEvidence = (e: EntryEvidence) => { setPending((p) => (p.some((x) => x.id === e.id) ? p : [...p, { id: e.id, name: e.name, size: 200000, type: "", isImage: false }])); setPreview(null); };
 
-  const alfieRail = <aside className="scrollbar-thin hidden w-[360px] shrink-0 flex-col border-l border-border bg-panel xl:flex">
-    <div className="border-b border-border p-4"><AlfiePanelHeader context={`Entry ${entry.id} · ${entry.type}`} /></div>
-    <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
+  const alfieRail = <aside className="alfie-file-panel flex flex-col border-t border-border bg-panel xl:w-[360px] xl:shrink-0 xl:border-l xl:border-t-0">
+    <div className={`${dockOpen ? "block" : "hidden"} border-b border-border p-4 xl:block`}><AlfiePanelHeader context={`Entry ${entry.id} · ${entry.type}`} /></div>
+    <div className={`${dockOpen ? "block" : "hidden"} scrollbar-thin max-h-[45dvh] min-h-0 flex-1 space-y-5 overflow-y-auto p-4 xl:block xl:max-h-none`}>
       {messages.map((m) => m.role === "user" ? <div key={m.id} className="flex flex-col items-end gap-2">
           {m.files?.length ? <><div className="flex flex-wrap justify-end gap-2">{m.files.map((f) => <AttachmentChip key={f.id} file={f} />)}</div><div className="flex items-center gap-2 text-[12px] text-muted-foreground"><Paperclip className="size-3" />{m.files.length} attachment{m.files.length > 1 ? "s" : ""} ready for analysis · Use in this conversation{m.attached ? <span className="text-positive">· Attached to entry</span> : <Button size="sm" variant="ghost" className="h-6 px-2 text-[12px]" onClick={() => setConfirm(m)}><Upload className="size-3" />Attach to Entry</Button>}</div></> : null}
           <div className="max-w-[80%] rounded-2xl bg-ink px-4 py-2.5 text-sm text-ink-foreground">{m.text}</div>
@@ -120,7 +122,8 @@ function EntryWorkspace() {
         {thinking ? <div className="flex items-center gap-3 text-xs text-muted-foreground"><AlfieMark /><span className="animate-pulse">Reviewing entry lines and evidence…</span></div> : null}
         <div ref={endRef} />
     </div>
-    <div className="border-t border-border p-4"><AlfieComposer value={input} onChange={setInput} onSend={send} pending={pending} placeholder="Ask Alfie about this entry…" /><p className="mt-2 text-[12px] leading-4 text-muted-foreground">Alfie prepares entries and analysis. Approval and posting decisions remain with authorized finance staff.</p></div>
+    <div className="mx-auto flex w-full max-w-3xl items-center gap-2 px-5 pt-2.5 lg:px-8 xl:hidden"><PromptChipRow prompts={entryPrompts} onPick={send} className="min-w-0 flex-1" /><Button size="sm" variant="ghost" className="shrink-0 px-2" onClick={() => setDockOpen((o) => !o)} aria-expanded={dockOpen} aria-label={dockOpen ? "Hide conversation" : "Show conversation"}>{dockOpen ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}<span className="hidden sm:inline">Conversation</span></Button></div>
+    <div className="mx-auto w-full max-w-3xl px-5 pb-3 pt-2.5 lg:px-8 xl:max-w-none xl:border-t xl:border-border xl:p-4"><AlfieComposer value={input} onChange={setInput} onSend={send} pending={pending} placeholder="Ask Alfie about this entry…" /><p className="mt-2 hidden text-[12px] leading-4 text-muted-foreground xl:block">Alfie prepares entries and analysis. Approval and posting decisions remain with authorized finance staff.</p></div>
   </aside>;
 
   return <AppShell rightPanel={alfieRail}><div className="flex h-full flex-col">
@@ -184,12 +187,13 @@ function EntryWorkspace() {
       </Section>
       <Section title="Analysis">
         {([["Balance Check", balanced ? "Balanced" : "Not balanced", balanced ? "text-positive" : "text-warning", "Walk me through the entry lines."], [entry.type === "Intercompany" ? "FX Trace" : "Source Check", "Complete", "text-positive", isFlagship ? flagshipPrompt : "Analyze this entry."], ["Approval Policy", entry.period.includes("Post-close") && entry.amount > 10000 ? "CFO approval required" : "Standard review", entry.period.includes("Post-close") && entry.amount > 10000 ? "text-warning" : "text-foreground", "Check this entry against policy."], ["Supporting Evidence", `${evidence.length} documents`, "text-foreground", "Show me the supporting evidence."]] as const).map(([k, v, tone, prompt]) => <button key={k} onClick={() => send(prompt)} className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-xs hover:bg-secondary"><span>{k}</span><span className={`font-medium ${tone}`}>{v}</span></button>)}
-        <p className="mt-2 px-2 text-[12px] leading-4 text-muted-foreground">Analysis opens in the Alfie rail. AI analysis supports reviewer judgment. It is not an approval or posting decision.</p>
+        <p className="mt-2 px-2 text-[12px] leading-4 text-muted-foreground">Analysis opens in the Alfie conversation. AI analysis supports reviewer judgment. It is not an approval or posting decision.</p>
       </Section>
       <Section title="Workflow">
         <ol className="space-y-0.5">{entryWorkflow.map((step, i) => <li key={step} className={`flex items-center gap-2.5 rounded-md px-2 py-1.5 text-xs ${i === currentStep ? "bg-primary/10 font-semibold text-primary" : i < currentStep ? "text-foreground" : "text-muted-foreground"}`}>{i < currentStep ? <Check className="size-3.5 text-positive" /> : i === currentStep ? <ChevronDown className="size-3.5 -rotate-90" /> : <Circle className="size-3" />}{step}{i === currentStep ? <span className="ml-auto text-[12px] font-medium">Current</span> : null}</li>)}</ol>
       </Section>
     </div></div>}
+    <div aria-hidden="true" className="h-40 shrink-0 xl:hidden" />
     <Dialog open={!!preview} onOpenChange={(o) => !o && setPreview(null)}><DialogContent className="max-w-2xl">{preview ? <><DialogHeader><DialogTitle>{preview.label}</DialogTitle><DialogDescription>{fileExt(preview.name)} · {preview.name} · {preview.size}</DialogDescription></DialogHeader>
       <DocumentSheet summary={preview.summary} sections={preview.sections} />
       <DialogFooter className="flex-wrap gap-2 sm:justify-start"><Button size="sm" variant="secondary" onClick={() => download(preview)}><Download className="size-3.5" />Download</Button><Button size="sm" variant="secondary" onClick={() => { const e = preview; setPreview(null); send(`Analyze ${e.label}.`, [{ id: e.id, name: e.name, size: 200000, type: "", isImage: false }]); }}><Sparkle className="size-3.5" />Analyze with Alfie</Button><Button size="sm" variant="secondary" onClick={() => attachEvidence(preview)}><Paperclip className="size-3.5" />Attach to conversation</Button></DialogFooter></> : null}</DialogContent></Dialog>

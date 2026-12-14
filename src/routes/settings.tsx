@@ -28,7 +28,7 @@ import { activeWorkspace } from "@/lib/workspace";
 
 export const Route = createFileRoute("/settings")({ component: SettingsPage });
 
-const card = "rounded-2xl border border-border bg-card p-5";
+const card = "min-w-0 rounded-2xl border border-border bg-card p-5";
 const inputCls =
   "h-9 w-full rounded-lg border border-border bg-background px-2.5 text-xs outline-none focus:border-ring";
 const selectCls =
@@ -51,7 +51,7 @@ function Toggle({
       onClick={onClick}
       className="flex w-full items-center justify-between gap-3 rounded-lg bg-secondary/50 px-3 py-2 text-left text-xs"
     >
-      <span>
+      <span className="min-w-0">
         <span className="block font-medium">{label}</span>
         {note ? <span className="block text-[13px] text-muted-foreground">{note}</span> : null}
       </span>
@@ -114,12 +114,12 @@ function SettingsPage() {
           </p>
         ) : null}
 
-        <div className="mt-5 grid gap-4 xl:grid-cols-2">
+        <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-2">
           <section className={card}>
             <h2 className="flex items-center gap-2 text-sm font-semibold">
               <Building2 className="size-4" /> Organization profile
             </h2>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
               <label className="block text-[13px] text-muted-foreground">
                 Organization name
                 <input className={`${inputCls} mt-1`} defaultValue={orgProfile.name} />
@@ -175,7 +175,7 @@ function SettingsPage() {
             <h2 className="flex items-center gap-2 text-sm font-semibold">
               <SlidersHorizontal className="size-4" /> General preferences
             </h2>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
               <label className="block text-[13px] text-muted-foreground">
                 Default language
                 <select className={`${selectCls} mt-1`} defaultValue="English">
@@ -258,7 +258,7 @@ function SettingsPage() {
               className="mt-1 w-full rounded-lg border border-border bg-background px-2.5 py-2 text-xs leading-5 outline-none focus:border-ring"
             />
           </label>
-          <div className="mt-3 grid gap-3 md:grid-cols-3">
+          <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-3">
             <div className="rounded-xl bg-secondary/50 p-3 text-xs leading-5">
               <p className="font-semibold">Approved terminology</p>
               <p className="mt-1 text-muted-foreground">
@@ -298,7 +298,7 @@ function SettingsPage() {
           </p>
         </section>
 
-        <div className="mt-4 grid gap-4 xl:grid-cols-2">
+        <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-2">
           <section className={card}>
             <h2 className="text-sm font-semibold">AI governance and usage</h2>
             <p className="mt-0.5 text-[13px] text-muted-foreground">
@@ -364,7 +364,7 @@ function SettingsPage() {
           </section>
         </div>
 
-        <div className="mt-4 grid gap-4 xl:grid-cols-2">
+        <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-2">
           <section className={card}>
             <h2 className="flex items-center gap-2 text-sm font-semibold">
               <ShieldCheck className="size-4" /> Security configuration
@@ -389,7 +389,7 @@ function SettingsPage() {
                 onClick={() => toggle("ipRestrictions")}
               />
             </div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
               <label className="block text-[13px] text-muted-foreground">
                 Session expiration
                 <select className={`${selectCls} mt-1`} defaultValue="12 hours">
@@ -444,7 +444,7 @@ function SettingsPage() {
               ].map(([n, s]) => (
                 <li
                   key={n}
-                  className="flex items-center justify-between gap-2 rounded-xl bg-secondary/50 px-3 py-2"
+                  className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 rounded-xl bg-secondary/50 px-3 py-2"
                 >
                   <span className="font-medium">{n}</span>
                   <span className="text-muted-foreground">{s}</span>
@@ -487,7 +487,7 @@ function SettingsPage() {
           </section>
         </div>
 
-        <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
           <section className={card}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-sm font-semibold">

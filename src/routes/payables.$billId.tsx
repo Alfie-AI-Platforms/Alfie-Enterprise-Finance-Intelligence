@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AlertTriangle, ArrowLeft, Bot, Check, ChevronDown, Circle, Download, FileText, HelpCircle, Lock, MoreHorizontal, Paperclip, Share2, ShieldAlert, Sparkle, Upload } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Bot, Check, ChevronDown, ChevronUp, Circle, Download, FileText, HelpCircle, Lock, MoreHorizontal, Paperclip, Share2, ShieldAlert, Sparkle, Upload } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
-import { AlfieChip, AlfieMark, AlfiePanelHeader, ReviewBar } from "@/components/alfie-ui";
+import { AlfieChip, AlfieMark, AlfiePanelHeader, PromptChipRow, ReviewBar } from "@/components/alfie-ui";
 import { DocumentSheet } from "@/components/document-view";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -32,6 +32,7 @@ function BillWorkspace() {
   const [status, setStatus] = useState<BillStatus>(bill.status);
   const [messages, setMessages] = useState<Msg[]>([{ id: "m0", role: "alfie", reply: { intro: "I've captured this bill and run the duplicate check and three-way match. I can explain any exception, show the approval route, and prepare vendor messages or approval summaries." } }]);
   const [input, setInput] = useState("");
+  const [dockOpen, setDockOpen] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [pending, setPending] = useState<Attachment[]>([]);
   const [docs, setDocs] = useState(detail.docs);
@@ -49,6 +50,7 @@ function BillWorkspace() {
   const say = (reply: Reply, actions?: string[]) => setMessages((m) => [...m, { id: crypto.randomUUID(), role: "alfie", reply, ...(actions ? { actions } : {}) }]);
 
   const send = (text: string, files: Attachment[] = []) => {
+    setDockOpen(true);
     const q = text || (files.length ? "Analyze these attachments." : "");
     if (!q) return;
     setInput(""); setPending([]);
@@ -115,9 +117,9 @@ function BillWorkspace() {
   };
   const toAttachment = (d: Doc): Attachment => ({ id: d.id, name: d.name, size: 120000, type: "", isImage: false });
 
-  const panel = <aside className="scrollbar-thin hidden w-[360px] shrink-0 flex-col border-l border-border bg-panel xl:flex">
-    <div className="border-b border-border p-4"><AlfiePanelHeader context={`Bill ${bill.id} · ${bill.vendor}`} /></div>
-    <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4">
+  const panel = <aside className="alfie-file-panel flex flex-col border-t border-border bg-panel xl:w-[360px] xl:shrink-0 xl:border-l xl:border-t-0">
+    <div className={`${dockOpen ? "block" : "hidden"} border-b border-border p-4 xl:block`}><AlfiePanelHeader context={`Bill ${bill.id} · ${bill.vendor}`} /></div>
+    <div className={`${dockOpen ? "block" : "hidden"} scrollbar-thin max-h-[45dvh] min-h-0 flex-1 space-y-5 overflow-y-auto p-4 xl:block xl:max-h-none`}>
       {messages.map((m) => m.role === "user" ? <div key={m.id} className="flex flex-col items-end gap-2">
           {m.files?.length ? <><div className="flex flex-wrap justify-end gap-2">{m.files.map((f) => <AttachmentChip key={f.id} file={f} />)}</div><div className="flex items-center gap-2 text-[12px] text-muted-foreground"><Paperclip className="size-3" />{m.files.length} attachment{m.files.length > 1 ? "s" : ""} ready for analysis · Use in this conversation{m.attached ? <span className="text-positive">· Added to bill</span> : <Button size="sm" variant="ghost" className="h-6 px-2 text-[12px]" onClick={() => setConfirm(m)}><Upload className="size-3" />Add to Bill</Button>}</div></> : null}
           <div className="max-w-[80%] rounded-2xl bg-ink px-4 py-2.5 text-sm text-ink-foreground">{m.text}</div>
@@ -129,7 +131,8 @@ function BillWorkspace() {
         {thinking ? <div className="flex items-center gap-3 text-xs text-muted-foreground"><AlfieMark /><span className="animate-pulse">Checking the invoice, purchase order and receipt…</span></div> : null}
         <div ref={endRef} />
     </div>
-    <div className="border-t border-border p-4"><AlfieComposer value={input} onChange={setInput} onSend={send} pending={pending} placeholder="Ask Alfie about this bill…" /><p className="mt-2 text-[12px] leading-4 text-muted-foreground">Alfie captures, matches and prepares bills. Approvals follow the AP approval policy, and payment release stays with the Treasurer.</p></div>
+    <div className="mx-auto flex w-full max-w-3xl items-center gap-2 px-5 pt-2.5 lg:px-8 xl:hidden"><PromptChipRow prompts={billPrompts} onPick={send} className="min-w-0 flex-1" /><Button size="sm" variant="ghost" className="shrink-0 px-2" onClick={() => setDockOpen((o) => !o)} aria-expanded={dockOpen} aria-label={dockOpen ? "Hide conversation" : "Show conversation"}>{dockOpen ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}<span className="hidden sm:inline">Conversation</span></Button></div>
+    <div className="mx-auto w-full max-w-3xl px-5 pb-3 pt-2.5 lg:px-8 xl:max-w-none xl:border-t xl:border-border xl:p-4"><AlfieComposer value={input} onChange={setInput} onSend={send} pending={pending} placeholder="Ask Alfie about this bill…" /><p className="mt-2 hidden text-[12px] leading-4 text-muted-foreground xl:block">Alfie captures, matches and prepares bills. Approvals follow the AP approval policy, and payment release stays with the Treasurer.</p></div>
   </aside>;
 
   return <AppShell rightPanel={panel}><div className="flex h-full flex-col">
@@ -198,13 +201,14 @@ function BillWorkspace() {
       </Section>
       <Section title="Assessment">
         {([["Three-Way Match", bill.match === "Matched" ? "Matched" : bill.match, bill.match === "Matched" ? "text-positive" : "text-warning", "Show me the three-way match."], ["Duplicate Check", bill.match === "Duplicate held" ? "Duplicate held" : "Clear", bill.match === "Duplicate held" ? "text-destructive" : "text-positive", "Is this bill a duplicate?"], ["Approval Required", approverFor(bill.amount), "text-warning", "What approvals are required?"], ["Open Exceptions", `${bill.issues} Item${bill.issues === 1 ? "" : "s"}`, bill.issues ? "text-warning" : "text-positive", "Summarize this bill."], ["Payment Timing", `Due ${bill.due}`, "text-primary", "When should this bill be paid?"]] as const).map(([k, v, tone, q]) => <button key={k} onClick={() => send(q)} className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-xs hover:bg-secondary"><span>{k}</span><span className={`font-medium ${tone}`}>{v}</span></button>)}
-        <p className="mt-2 px-2 text-[12px] leading-4 text-muted-foreground">Assessment opens in the Alfie rail. Alfie prepares the bill for a decision. It does not approve or pay it.</p>
+        <p className="mt-2 px-2 text-[12px] leading-4 text-muted-foreground">Assessment opens in the Alfie conversation. Alfie prepares the bill for a decision. It does not approve or pay it.</p>
       </Section>
       <Section title="Workflow">
         <ol className="space-y-0.5">{workflow.map((step, i) => <li key={step} className={`flex items-center gap-2.5 rounded-md px-2 py-1.5 text-xs ${i === detail.current ? "bg-primary/10 font-semibold text-primary" : i < detail.current ? "text-foreground" : "text-muted-foreground"}`}>{i < detail.current ? <Check className="size-3.5 text-positive" /> : i === detail.current ? <ChevronDown className="size-3.5 -rotate-90" /> : <Circle className="size-3" />}{step}{i === detail.current ? <span className="ml-auto text-[12px] font-medium">Current</span> : null}</li>)}</ol>
         <p className="mt-2 px-2 text-[12px] leading-4 text-muted-foreground">Alfie completed the capture and matching steps. The decision-ready bill is with the approver.</p>
       </Section>
     </div></div>}
+    <div aria-hidden="true" className="h-40 shrink-0 xl:hidden" />
     <Dialog open={!!preview} onOpenChange={(o) => !o && setPreview(null)}><DialogContent className="max-w-2xl">{preview ? <><DialogHeader><DialogTitle>{preview.label}</DialogTitle><DialogDescription>{fileExt(preview.name)} · {preview.name} · {preview.size}</DialogDescription></DialogHeader>
       <DocumentSheet summary={preview.summary} sections={detail.docSections[preview.id] ?? []} />
       <DialogFooter className="flex-wrap gap-2 sm:justify-start"><Button size="sm" variant="secondary" onClick={() => download(preview)}><Download className="size-3.5" />Download</Button><Button size="sm" variant="secondary" onClick={() => { const d = preview; setPreview(null); send(`Analyze the ${d.label}.`); }}><Sparkle className="size-3.5" />Analyze with Alfie</Button><Button size="sm" variant="secondary" onClick={() => { const d = preview; setPending((p) => (p.some((x) => x.id === d.id) ? p : [...p, toAttachment(d)])); setPreview(null); }}><Paperclip className="size-3.5" />Attach to conversation</Button></DialogFooter></> : null}</DialogContent></Dialog>

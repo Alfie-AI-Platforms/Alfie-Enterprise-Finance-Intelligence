@@ -14,9 +14,9 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ArrowDownRight, ArrowUpRight, FileBarChart, FlaskConical, Plus, Sparkle } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, FileBarChart, FlaskConical, Plus } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
-import { AlfieMark } from "@/components/alfie-ui";
+import { AlfieMark, PromptChipRow } from "@/components/alfie-ui";
 import { Button } from "@/components/ui/button";
 import { AlfieComposer, type Attachment } from "@/components/alfie-composer";
 import { PlanningHeader, SampleDataNote, card } from "@/components/planning-nav";
@@ -305,20 +305,7 @@ function PlanningOverview() {
         </div>
         
     <div className="alfie-dock border-t border-border bg-background pb-3 pt-2.5"><div className="mx-auto w-full max-w-6xl px-5 lg:px-10">
-          <div className="scrollbar-none mb-2.5 flex gap-2 overflow-x-auto pb-0.5">
-            {prompts.map((p) => (
-              <Button
-                key={p}
-                variant="secondary"
-                size="sm"
-                className="h-auto shrink-0 whitespace-nowrap py-1.5 font-normal"
-                onClick={() => open(p)}
-              >
-                <Sparkle className="size-3 shrink-0 text-primary" />
-                {p}
-              </Button>
-            ))}
-          </div>
+          <PromptChipRow prompts={prompts} onPick={open} className="mb-2.5" />
           <AlfieComposer
             value={prompt}
             onChange={setPrompt}

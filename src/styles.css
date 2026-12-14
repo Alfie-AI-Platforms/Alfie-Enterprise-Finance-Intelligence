@@ -294,6 +294,29 @@
   .alfie-dock { left: 44px; }
 }
 
+/* Prompt chip row: fade the right edge so a sideways scroll reads as
+   available. When every chip fits, the fade falls on empty space. */
+.chip-row {
+  mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent);
+}
+
+/* File-page Alfie panel: the right rail at xl, and below xl the same
+   panel becomes the fixed bottom dock, so the conversation, its
+   attach-to-record actions and the composer are never lost. */
+.alfie-file-panel {
+  position: fixed;
+  bottom: 28px;
+  right: 0;
+  left: var(--dock-left, 276px);
+  z-index: 30;
+}
+@media (max-width: 767px) {
+  .alfie-file-panel { left: 44px; }
+}
+@media (min-width: 1280px) {
+  .alfie-file-panel { position: static; }
+}
+
 .alfie-composer textarea::placeholder {
   white-space: nowrap;
   overflow: hidden;
