@@ -1,0 +1,1 @@
+import{F as e}from"./app-shell-BA7t8GF6-23480920.js";var t=e(`plus`,[[`path`,{d:`M5 12h14`,key:`1ays0h`}],[`path`,{d:`M12 5v14`,key:`s699le`}]]);export{t};
