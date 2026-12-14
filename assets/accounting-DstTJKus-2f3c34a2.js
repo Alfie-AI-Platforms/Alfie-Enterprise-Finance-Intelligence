@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-Cx0BB4qO-2f3c34a2.js";import{n as t}from"./Match-Btv_lqId-2f3c34a2.js";var n=e(),r=()=>(0,n.jsx)(t,{});export{r as component};
