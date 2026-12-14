@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowLeftRight, Bell, BookOpen, Bot, Boxes, Building2, Calculator, ChevronDown, ChevronLeft, ChevronRight, CircleDollarSign, ClipboardCheck, ClipboardList, Coins, CreditCard, FileBarChart, FolderOpen, HardHat, House, Landmark, Menu, MessageSquareText, Moon, Network, Receipt, Rocket, Scale, ScrollText, Settings, ShieldCheck, Sparkles, Sun, TrendingUp, User, Users, WandSparkles, X, Zap, LifeBuoy, LogOut, SlidersHorizontal, Mountain, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { notifications, type NotificationItem, type NotificationKind } from "@/lib/notifications-data";
@@ -221,7 +221,7 @@ function WorkspaceShell({ children, rightPanel }: { children: ReactNode; rightPa
   const activeGroup = groups.find((g) => g.items.some(([, to]) => isActive(to)))?.title ?? "";
 
   return (
-    <div className="workspace-type flex h-screen overflow-hidden bg-background text-foreground">
+    <div className="workspace-type flex h-screen overflow-hidden bg-background text-foreground" style={{ "--dock-left": navOpen ? "276px" : "44px" } as CSSProperties}>
       {/* Slim icon rail: always black, icons white, day and night */}
       <aside className="flex w-11 shrink-0 flex-col items-center bg-black py-2.5 text-white">
         <Link to="/" className="alfie-gradient flex size-7 items-center justify-center rounded-full text-white" title="Alfie Home">
