@@ -13,16 +13,14 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { homeActivities, homeQueue, homeRecentFiles, type FileLink } from "@/lib/home-data";
 import { activeWorkspace, activeWorkspaceId } from "@/lib/workspace";
-import homeImg1 from "@/assets/home/dashboard.jpg";
-import homeImg2 from "@/assets/home/analytics-laptop.jpg";
-import homeImg3 from "@/assets/home/planning.jpg";
-import homeImg4 from "@/assets/home/team-table.jpg";
-import homeImg5 from "@/assets/home/signing.jpg";
-import homeImg6 from "@/assets/home/papers.jpg";
-import homeImg7 from "@/assets/home/skyline.jpg";
-import homeImg8 from "@/assets/home/checklist.jpg";
+import homeImg1 from "@/assets/home/grad-hero.jpg";
+import homeImg2 from "@/assets/home/grad-aurora-mint.jpg";
+import homeImg3 from "@/assets/home/grad-sunset.jpg";
+import homeImg4 from "@/assets/home/grad-aurora-pink.jpg";
+import homeImg5 from "@/assets/home/grad-soft.jpg";
+import homeImg6 from "@/assets/home/grad-wave-pink.jpg";
 
-const HOME_IMAGES = [homeImg1, homeImg2, homeImg3, homeImg4, homeImg5, homeImg6, homeImg7, homeImg8];
+const HOME_IMAGES = [homeImg1, homeImg2, homeImg3, homeImg4, homeImg5, homeImg6];
 
 /* Work-first home for every workspace, same flow and layout as
    Mining: top filter bar closed until clicked, compact work
