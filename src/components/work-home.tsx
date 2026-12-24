@@ -12,7 +12,17 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { homeActivities, homeQueue, homeRecentFiles, type FileLink } from "@/lib/home-data";
-import { activeWorkspace } from "@/lib/workspace";
+import { activeWorkspace, activeWorkspaceId } from "@/lib/workspace";
+import homeImg1 from "@/assets/home/dashboard.jpg";
+import homeImg2 from "@/assets/home/analytics-laptop.jpg";
+import homeImg3 from "@/assets/home/planning.jpg";
+import homeImg4 from "@/assets/home/team-table.jpg";
+import homeImg5 from "@/assets/home/signing.jpg";
+import homeImg6 from "@/assets/home/papers.jpg";
+import homeImg7 from "@/assets/home/skyline.jpg";
+import homeImg8 from "@/assets/home/checklist.jpg";
+
+const HOME_IMAGES = [homeImg1, homeImg2, homeImg3, homeImg4, homeImg5, homeImg6, homeImg7, homeImg8];
 
 /* Work-first home for every workspace, same flow and layout as
    Mining: top filter bar closed until clicked, compact work
@@ -249,8 +259,17 @@ export function WorkHome() {
             <CardLink
               key={card.id}
               link={card.link}
-              className="flex flex-col rounded-[10px] border border-border bg-card p-4.5 transition-colors hover:bg-secondary/40"
+              className="flex flex-col overflow-hidden rounded-[10px] border border-border bg-card transition-colors hover:bg-secondary/40"
             >
+              {activeWorkspaceId === "enterprise" ? (
+                <img
+                  src={HOME_IMAGES[i % HOME_IMAGES.length]}
+                  alt=""
+                  className="h-36 w-full shrink-0 object-cover"
+                  loading="lazy"
+                />
+              ) : null}
+              <div className="flex flex-1 flex-col p-4.5">
               <div className="flex items-center gap-2">
                 <span
                   className="flex size-7 shrink-0 items-center justify-center rounded-md"
@@ -267,6 +286,7 @@ export function WorkHome() {
               </div>
               <p className="mt-3 line-clamp-2 min-h-10 text-sm font-semibold leading-5">{card.title}</p>
               <p className="mt-2 line-clamp-3 text-[13px] leading-5 text-muted-foreground">{card.detail}</p>
+              </div>
             </CardLink>
           ))}
           {visible.length === 0 ? (
